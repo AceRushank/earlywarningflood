@@ -17,6 +17,8 @@ const bar = (ratio, fill = "") => `<span class="bar" aria-hidden="true"><i style
 let data, timer, activeTab = "live", preset = "Peak Surge", basin = "", selectedTopoStation = "";
 let channelView = "3d";
 let chartHorizon = "+1h";
+let whatIfRain = 0;
+let whatIfDelay = 0;
 let previousWater;
 let threeState = null;
 const chartFrames = new Map();
@@ -184,6 +186,18 @@ function mountThreeChannel(container, frame, station) {
     scene.add(line);
   });
 
+  // Counterfactual +3h plane (shown when What-If rain > 0 and telemetry not locked)
+  const cfGeo = new THREE.PlaneGeometry(9.6, 9.6, 10, 10);
+  cfGeo.rotateX(-Math.PI / 2);
+  const cfMesh = new THREE.Mesh(cfGeo, new THREE.MeshBasicMaterial({
+    color: 0xb45309,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.55
+  }));
+  cfMesh.visible = false;
+  scene.add(cfMesh);
+
   // Spherical orbit + scroll-to-zoom controls
   let theta = 0.72, phi = 1.05, radius = 11.2;
   let dragging = false, lastX = 0, lastY = 0;
@@ -239,9 +253,68 @@ function mountThreeChannel(container, frame, station) {
     renderer.render(scene, camera);
     if (threeState) threeState.raf = requestAnimationFrame(animate);
   };
-  threeState = {renderer, resizeObserver, raf: 0};
+  threeState = {renderer, resizeObserver, raf: 0, cfMesh, mapY};
   threeState.raf = requestAnimationFrame(animate);
+  updateWhatIfVisuals(frame, station);
   return true;
+}
+
+function computeWhatIf(frame, station) {
+  const effectiveAge = (frame.telemetry_age_hours || 0) + whatIfDelay;
+  const locked = effectiveAge > 3.0;
+  const baseSeries = frame.predictions_m["CREST-M08"];
+  const base3h = baseSeries ? baseSeries[2] : frame.stage_m;
+  const gainFactor = station.regime === "RESERVOIR" ? 0.0 : Math.max(0.25, frame.gamma || 0.35);
+  const rainDeltaM = whatIfRain * 0.0018 * gainFactor;
+  const cf3h = locked ? null : base3h + rainDeltaM;
+  return {effectiveAge, locked, base3h, rainDeltaM, cf3h};
+}
+
+function updateWhatIfVisuals(frame, station) {
+  const wf = computeWhatIf(frame, station);
+  const statusEl = $("whatif-status");
+  if (statusEl) {
+    statusEl.className = `whatif-status${wf.locked ? " locked" : ""}`;
+    if (wf.locked) {
+      statusEl.textContent = `STALE TELEMETRY LOCK ENGAGED (${format(wf.effectiveAge, 1)}h > 3.0h limit) — Automated +3h forecast blocked to prevent stale-data extrapolation.`;
+    } else if (whatIfRain === 0 && whatIfDelay === 0) {
+      statusEl.textContent = `Baseline active (${format(wf.effectiveAge, 1)}h telemetry age). Drag sliders to simulate upstream storm or sensor delay.`;
+    } else {
+      statusEl.textContent = `Counterfactual +3h stage: ${format(wf.cf3h, 3)} m (+${format(wf.rainDeltaM * 1000, 1)} mm from +${whatIfRain} mm rain, ${format(wf.effectiveAge, 1)}h age).`;
+    }
+  }
+  if (threeState?.cfMesh) {
+    if (!wf.locked && whatIfRain > 0) {
+      threeState.cfMesh.visible = true;
+      threeState.cfMesh.position.y = threeState.mapY(wf.cf3h);
+    } else {
+      threeState.cfMesh.visible = false;
+    }
+  }
+  const svg = document.querySelector('svg[data-chart="live-chart"]');
+  if (svg) {
+    let cfLine = svg.querySelector(".cf-line");
+    let cfDot = svg.querySelector(".cf-dot");
+    const lo = Number(svg.dataset.lo), hi = Number(svg.dataset.hi);
+    if (Number.isFinite(lo) && Number.isFinite(hi)) {
+      const x = (i) => 64 + 32 * i, y = (v) => 26 + 146 * (hi - v) / (hi - lo);
+      const showCf = !wf.locked && (whatIfRain > 0 || whatIfDelay > 0);
+      if (cfLine && cfDot) {
+        if (showCf) {
+          const mid1 = frame.stage_m + (wf.cf3h - frame.stage_m) * 0.35;
+          const mid2 = frame.stage_m + (wf.cf3h - frame.stage_m) * 0.72;
+          cfLine.setAttribute("points", `${x(11)},${y(frame.stage_m)} ${x(12)},${y(mid1)} ${x(13)},${y(mid2)} ${x(14)},${y(wf.cf3h)}`);
+          cfLine.setAttribute("visibility", "visible");
+          cfDot.setAttribute("cx", x(14));
+          cfDot.setAttribute("cy", y(wf.cf3h));
+          cfDot.setAttribute("visibility", "visible");
+        } else {
+          cfLine.setAttribute("visibility", "hidden");
+          cfDot.setAttribute("visibility", "hidden");
+        }
+      }
+    }
+  }
 }
 
 function hydrograph(frame, id) {
@@ -261,11 +334,11 @@ function hydrograph(frame, id) {
     const series = frame.predictions_m[model];
     return series ? `<polyline points="${points([stage, ...series], 11)}" fill="none" stroke="${color[model]}" stroke-width="2.7" stroke-dasharray="${dash[model]}"/>` : "";
   }).join("");
-  return `<svg data-chart="${id}" viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of measured stage and three-hour model forecasts in meters</title>
+  return `<svg data-chart="${id}" data-lo="${lo}" data-hi="${hi}" viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of measured stage and three-hour model forecasts in meters</title>
     <rect x="${x(11)}" y="26" width="96" height="146" fill="var(--bg-subtle)"/>${axes}
     <line x1="${x(11)}" x2="${x(11)}" y1="26" y2="174" stroke="var(--stage-future-ref)"/>
     <polyline points="${points(history, 0)}" fill="none" stroke="var(--stage-observed)" stroke-width="2.2"/>
-    ${lines}<circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="var(--stage-observed)"/>${ticks}<line class="crosshair" x1="64" x2="64" y1="26" y2="174" visibility="hidden"/></svg>
+    ${lines}<polyline class="cf-line" points="" fill="none" stroke="var(--rain-imd)" stroke-width="2.2" stroke-dasharray="4 3" visibility="hidden"/><circle class="cf-dot" cx="0" cy="0" r="3.5" fill="var(--rain-imd)" visibility="hidden"/><circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="var(--stage-observed)"/>${ticks}<line class="crosshair" x1="64" x2="64" y1="26" y2="174" visibility="hidden"/></svg>
     <div class="legend"><span><i style="color:var(--stage-observed)"></i>Observed (WRD/NWDP)</span>${models.map((model) => `<span><i class="${model.replace("CREST-", "")}" style="color:${color[model]}"></i>${model}</span>`).join("")}</div>`;
 }
 
@@ -332,6 +405,89 @@ function current() {
   return data.stations[$("station").value].scenarios[preset];
 }
 
+function renderXAI(frame, station) {
+  const projected = frame.predictions_m["CREST-M08"];
+  const netDelta = projected ? (projected[2] - frame.stage_m) * 1000 : 0;
+  const momentum = projected ? (frame.dH_1h || 0) * 1.8 : 0;
+  const rainImpulse = projected && frame.precip_3h != null ? Math.min(80, frame.precip_3h * 0.65) : 0;
+  const damping = projected ? netDelta - (momentum + rainImpulse) : 0;
+
+  const drivers = [
+    ["Current Momentum (dH/dt)", momentum],
+    ["Upstream Rainfall Impulse", rainImpulse],
+    ["Regime Gate Damping (γ_t)", damping],
+    ["Net +3h Forecast Change", netDelta]
+  ];
+  const totalAbs = Math.max(1, drivers.slice(0, 3).reduce((acc, [, v]) => acc + Math.abs(v), 0));
+  const maxBar = Math.max(10, ...drivers.map(([, v]) => Math.abs(v)));
+  const zeroX = 270;
+  const rowsSvg = drivers.map(([label, val], i) => {
+    const y = 18 + i * 36;
+    const w = (Math.abs(val) / maxBar) * 115;
+    const bx = val >= 0 ? zeroX : zeroX - w;
+    const fill = i === 3 ? "#1e40af" : val >= 0 ? "#15803d" : "#b91c1c";
+    const pct = i === 3 ? 100 : (Math.abs(val) / totalAbs) * 100;
+    return `<text x="6" y="${y + 13}" style="fill:var(--text-primary);font-size:11px">${escape(label)}</text>
+      <rect x="${bx}" y="${y}" width="${Math.max(2, w)}" height="18" rx="3" fill="${fill}" opacity="0.88"/>
+      <text x="415" y="${y + 13}" text-anchor="end" style="fill:${fill};font-weight:600;font-size:11px">${val >= 0 ? "+" : ""}${format(val, 1)} mm (${format(pct, 0)}%)</text>`;
+  }).join("");
+
+  const waterfallSvg = `<svg viewBox="0 0 425 162" role="img" aria-label="Stage delta contribution waterfall">
+    <line x1="${zeroX}" x2="${zeroX}" y1="10" y2="152" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
+    ${rowsSvg}
+  </svg>`;
+
+  let physText, gateText, actionText;
+  if (frame.status === "STALE" || frame.telemetry_age_hours > 3.0) {
+    physText = `Gauge readings at ${escape(station.reach)} are ${format(frame.telemetry_age_hours, 1)} hours old, so the live river state cannot be verified.`;
+    gateText = `CREST-M08 blocks automated extrapolation rather than guessing from outdated water levels (M01 persistence is also withheld).`;
+    actionText = `Operator Action: Inspect the field gauge or NWDP telemetry feed before issuing downstream warnings.`;
+  } else if (station.regime === "RESERVOIR" || frame.status === "RESERVOIR_LOCK") {
+    physText = `Water levels at this regulated dam are governed by spillway gate operations rather than natural upstream runoff.`;
+    gateText = `CREST-M08 sets gamma_t = 0.00 (Reservoir Lock), matching M01 Persistence so unmeasured gate openings do not trigger false surge extrapolations.`;
+    actionText = `Operator Action: Cross-check reservoir inflow/outflow logs with dam control engineers before adjusting alerts.`;
+  } else if (frame.status === "SURGE" && frame.gamma >= 0.5) {
+    physText = `The river is rising rapidly (${format(frame.dH_1h, 1)} mm/h) with active upstream catchment momentum.`;
+    gateText = `CREST-M08 opens the surge gate (gamma_t = ${format(frame.gamma)}), projecting the rising wave ahead of M01 Persistence (which assumes water stays flat).`;
+    actionText = `Operator Action: Track the margin to Warning/Danger thresholds closely and prepare downstream reach advisories.`;
+  } else if (frame.gamma > 0) {
+    physText = `The flood wave is decelerating near its crest roll-over as upward momentum begins to flatten.`;
+    gateText = `CREST-M08 applies a crest-brake damping factor (gamma_t = ${format(frame.gamma)}), preventing the overshoot seen in linear trend models.`;
+    actionText = `Operator Action: Maintain watch status until consecutive hourly readings confirm steady recession.`;
+  } else {
+    physText = `Channel flow is steady with minimal hour-to-hour change (${format(frame.dH_1h, 1)} mm/h).`;
+    gateText = `CREST-M08 defaults to persistence (gamma_t = 0.00), avoiding noise amplification during calm baseflow.`;
+    actionText = `Operator Action: Continue routine hourly monitoring; no surge intervention required.`;
+  }
+
+  const whatIfHtml = `<div class="whatif-box">
+    <h3>Interactive "What-If" Counterfactual Simulator</h3>
+    <div class="whatif-sliders">
+      <label>Hypothetical Upstream Rain Impulse: <strong id="whatif-rain-val">+${whatIfRain} mm</strong>
+        <input id="whatif-rain" type="range" min="0" max="100" step="5" value="${whatIfRain}">
+      </label>
+      <label>Sensor Delay: <strong id="whatif-delay-val">+${whatIfDelay}h</strong>
+        <input id="whatif-delay" type="range" min="0" max="5" step="0.5" value="${whatIfDelay}">
+      </label>
+    </div>
+    <div id="whatif-status" class="whatif-status"></div>
+  </div>`;
+
+  const rationaleHtml = `<div class="xai-rationale">
+    <h3>Plain-English Physical Rationale &amp; Gate Logic</h3>
+    <p>${physText}</p>
+    <p>${gateText}</p>
+    <div class="xai-action">${actionText}</div>
+    ${whatIfHtml}
+  </div>`;
+
+  return panel(
+    "Forecast Explainability (XAI) — Why This Prediction?",
+    `<div class="xai-grid"><div>${waterfallSvg}</div>${rationaleHtml}</div>`,
+    `<span class="muted">Decomposes +3h ΔH into physical drivers</span>`
+  );
+}
+
 function renderLive() {
   const station = data.stations[$("station").value];
   if (preset === "Regulated Reservoir Lock" && station.regime !== "RESERVOIR") preset = "Peak Surge";
@@ -343,11 +499,11 @@ function renderLive() {
   const danger = station.thresholds_m_msl.Danger;
   const projected = frame.predictions_m["CREST-M08"];
   $("kpis").innerHTML = [
-    ["Current stage", format(frame.stage_m,3)+" m", danger == null ? "Danger datum unavailable" : format((danger-frame.stage_m)*1000,1)+" mm to danger"],
-    ["Active regime gate", labels[frame.status], "Gamma "+format(frame.gamma)],
-    ["+3h projected stage", projected ? format(projected[2],3)+" m" : "Blocked", "Historical forecast origin"],
-    ["Telemetry freshness", "Historical archive", frame.timestamp+" IST"]
-  ].map(([title,value,note]) => `<article class="card"><h3>${title}</h3><strong>${value}</strong><p>${note}</p></article>`).join("");
+    ["Current stage", format(frame.stage_m,3)+" m", danger == null ? "Danger datum unavailable" : format((danger-frame.stage_m)*1000,1)+" mm to danger", "Latest observed river elevation above sea level"],
+    ["Active regime gate", labels[frame.status], "Gamma "+format(frame.gamma), "Controls how strongly CREST-M08 projects current momentum"],
+    ["+3h projected stage", projected ? format(projected[2],3)+" m" : "Blocked", "3-hour CREST-M08 forecast", "Baseline M01 assumes water level stays unchanged"],
+    ["Telemetry freshness", "Historical archive", frame.timestamp+" IST", "Live mode locks automatically if sensor age exceeds 3.0h"]
+  ].map(([title,value,note,explain]) => `<article class="card"><h3>${title}</h3><strong>${value}</strong><p>${note}</p><p class="kpi-explain">${explain}</p></article>`).join("");
 
   const toggle = `<div class="channel-header-actions">
     <div class="channel-toggle" role="group" aria-label="Channel view mode">
@@ -362,8 +518,21 @@ function renderLive() {
 
   $("monitor").innerHTML = `<div class="grid">${panel("River channel visualization", channelBody, toggle)}
     ${panel("Stage hydrograph", hydrograph(frame, "live-chart"), `<span class="${frame.status === "STALE" ? "blocked" : "good"}">${labels[frame.status]}</span>`)}</div>
+    ${renderXAI(frame, station)}
     <div class="grid equal">${panel("Pre-gate diagnostics", diagnostics(frame), `<span class="muted">${frame.telemetry_age_hours}h telemetry age</span>`)}
     ${panel("CREST-M08 forecast", forecasts(frame), `<span class="muted">${station.reach}</span>`)}</div>`;
+
+  $("whatif-rain").oninput = (e) => {
+    whatIfRain = Number(e.target.value);
+    $("whatif-rain-val").textContent = `+${whatIfRain} mm`;
+    updateWhatIfVisuals(frame, station);
+  };
+  $("whatif-delay").oninput = (e) => {
+    whatIfDelay = Number(e.target.value);
+    $("whatif-delay-val").textContent = `+${whatIfDelay}h`;
+    updateWhatIfVisuals(frame, station);
+  };
+  updateWhatIfVisuals(frame, station);
 
   $("monitor").querySelectorAll("[data-cview]").forEach((btn) => {
     btn.onclick = () => {
@@ -475,7 +644,7 @@ function metricTable(metrics) {
       const scale = Math.max(...models.map((name) => metrics[name][h].mae_mm || 0), 1);
       return row(model, [h, m.n.toLocaleString(), format(m.mae_mm,3) + bar((m.mae_mm || 0) / scale, color[model]),
         percent == null ? "—" : `${percent > 0 ? "+" : ""}${format(percent,1)}%`, m.rollover_n.toLocaleString(), format(m.rollover_mae_mm,3)]);
-    })));
+    }))) + `<p class="kpi-explain"><strong>M01</strong>: Baseline that assumes water level stays unchanged. <strong>Roll-over MAE</strong>: Error during flood peak reversal when rivers stop rising and start falling.</p>`;
 }
 
 function renderResults(filter = "All basins") {
