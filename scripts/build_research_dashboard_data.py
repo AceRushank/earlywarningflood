@@ -1,4 +1,4 @@
-"""Build the static HydroNexus research and simulation bundle."""
+"""Build the static HydroNexus historical research bundle."""
 
 import csv
 from collections import defaultdict
@@ -80,6 +80,9 @@ def build():
             times = [t + i * hour for i in range(-11, 48)]
             if all(time in measured for time in times):
                 values = [measured[time] for time in times[11:]]
+                context = [measured[time] for time in times]
+                if any(abs(b-a) > 1.5 for a,b in zip(context, context[1:])):
+                    continue
                 peak = max(range(48), key=values.__getitem__)
                 if 4 <= peak <= 43 and values[peak] > values[0] and values[peak] > values[-1]:
                     candidates.append((max(values) - min(values), t))
@@ -104,6 +107,10 @@ def build():
             "Crest Roll-Over": frames[min(47,peak+1)],
             "Tranquil Baseflow": min(frames,key=lambda x:abs(x["dH_1h"])),
         }
+        origin = frames[surge]
+        stale = frame([v * 1000 for v in origin["history_m"]], origin["precip_3h"], source["regime"], 4.2)
+        stale.update(timestamp=origin["timestamp"], actual_m=origin["actual_m"])
+        scenarios["Stale Telemetry Fault (>3h)"] = stale
         wet = [item for item in frames if item["precip_3h"] is not None and item["precip_3h"] >= 20]
         if wet:
             scenarios["Wet Catchment Event"] = max(wet,key=lambda x:x["precip_3h"])

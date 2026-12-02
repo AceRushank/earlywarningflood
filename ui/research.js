@@ -5,7 +5,7 @@ const models = ["M01", "CREST-M07", "CREST-M08"];
 const horizons = ["+1h", "+2h", "+3h"];
 const color = {M01: "#ffcb75", "CREST-M07": "#ccf477", "CREST-M08": "#58e3ef"};
 const dash = {M01: "2 5", "CREST-M07": "8 5", "CREST-M08": ""};
-const labels = {SURGE: "Trend gate open", PERSISTENCE: "Persistence", RESERVOIR_LOCK: "Reservoir lock", STALE: "Forecast blocked"};
+const labels = {SURGE: "Trend gate open", PERSISTENCE: "Persistence", RESERVOIR_LOCK: "Reservoir lock", STALE: "STALE TELEMETRY BLOCKED (>3.0h)"};
 const format = (value, digits = 2) => value == null ? "—" : Number(value).toFixed(digits);
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const panel = (title, content, extra = "") => `<article class="panel"><header><h2>${title}</h2>${extra}</header>${content}</article>`;
@@ -15,6 +15,7 @@ const bar = (ratio, fill = "") => `<span class="bar" aria-hidden="true"><i style
 
 let data, timer, activeTab = "live", preset = "Peak Surge", basin = "";
 let previousWater;
+const chartFrames = new Map();
 
 function tab(target, focus = false) {
   if (target !== "replay") stopReplay();
@@ -53,6 +54,7 @@ function channel(frame, station) {
 }
 
 function hydrograph(frame, id) {
+  chartFrames.set(id, frame);
   const history = frame.history_m;
   const stage = frame.stage_m;
   const values = [...history, ...Object.values(frame.predictions_m).flat().filter(Number.isFinite)];
@@ -68,11 +70,11 @@ function hydrograph(frame, id) {
     const series = frame.predictions_m[model];
     return series ? `<polyline points="${points([stage, ...series], 11)}" fill="none" stroke="${color[model]}" stroke-width="2.7" stroke-dasharray="${dash[model]}"/>` : "";
   }).join("");
-  return `<svg viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of measured stage and three-hour model forecasts in meters</title>
+  return `<svg data-chart="${id}" viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of measured stage and three-hour model forecasts in meters</title>
     <rect x="${x(11)}" y="26" width="96" height="146" fill="#153141"/>${axes}
     <line x1="${x(11)}" x2="${x(11)}" y1="26" y2="174" stroke="#63849b"/>
     <polyline points="${points(history, 0)}" fill="none" stroke="#e9f4ff" stroke-width="2.2"/>
-    ${lines}<circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="#e9f4ff"/>${ticks}</svg>
+    ${lines}<circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="#e9f4ff"/>${ticks}<line class="crosshair" x1="64" x2="64" y1="26" y2="174" visibility="hidden"/></svg>
     <div class="legend"><span><i style="color:#e9f4ff"></i>Observed (WRD/NWDP)</span>${models.map((model) => `<span><i class="${model.replace("CREST-", "")}" style="color:${color[model]}"></i>${model}</span>`).join("")}</div>`;
 }
 
@@ -88,7 +90,14 @@ function diagnostics(frame) {
 
 function forecasts(frame) {
   const values = frame.predictions_m["CREST-M08"];
-  return `<div class="forecasts">${horizons.map((h, i) => `<div class="forecast">${h}<strong>${values ? format(values[i], 3) + " m" : "Blocked"}</strong>${values ? format((values[i] - frame.stage_m) * 1000, 1) + " mm Δ" : "Stale telemetry"}</div>`).join("")}</div>`;
+  return `<div class="forecasts">${horizons.map((h,i) => {
+    const delta = values ? (values[i]-frame.stage_m)*1000 : null;
+    const baseline = frame.predictions_m.M01;
+    const versus = values && baseline ? (values[i]-baseline[i])*1000 : null;
+    return `<div class="forecast">${h}<strong>${values ? format(values[i],3)+" m" : "Blocked"}</strong>
+      <p>Net ? ${delta == null ? "?" : (delta >= 0 ? "+" : "")+format(delta,1)+" mm"}</p>
+      <p>gamma_t ${format(frame.gamma)}</p><p>vs M01 ${versus == null ? "?" : format(versus,1)+" mm"}</p></div>`;
+  }).join("")}</div>`;
 }
 
 function current() {
@@ -122,7 +131,15 @@ function renderLive() {
 }
 
 function renderReplay() {
-  const frame = data.stations[$("station").value].replay.frames[Number($("timeline").value)];
+  const replay = data.stations[$("station").value].replay;
+  const frame = replay.frames[Number($("timeline").value)];
+  const onset = replay.events["Surge Onset"];
+  const crest = replay.events["Peak Crest"];
+  const recession = replay.events.Recession;
+  const bounds = [0, onset, crest, recession, 48];
+  $("phase-bands").innerHTML = ["Baseflow","Surge Onset","Peak Roll-Over","Recession"].map((label,i) =>
+    `<span class="phase phase-${i}" style="left:${bounds[i]/48*100}%;width:${(bounds[i+1]-bounds[i])/48*100}%">${label}</span>`).join("");
+
   $("hour").textContent = `t = ${String(frame.hour).padStart(2, "0")}h / 47h`;
   const limit = Math.max(1, ...Object.values(frame.residual_mm).flat().filter(Number.isFinite).map(Math.abs));
   const residuals = table(["Model", ...horizons], models.map((model) => row(model,
@@ -191,7 +208,7 @@ function renderStations() {
         <text x="26" y="${y+33}" style="fill:#58e3ef;font-weight:bold">${name.toUpperCase()}</text>
         ${nodes.map((node,j) => {
           const x = 170 + j * 235;
-          return `${j ? `<line x1="${x-70}" x2="${x-9}" y1="${y+27}" y2="${y+27}" stroke="#58e3ef" marker-end="url(#arrow)"/>` : ""}
+          return `${j ? `<line class="flow-pulse" x1="${x-70}" x2="${x-9}" y1="${y+27}" y2="${y+27}" stroke="#58e3ef" marker-end="url(#arrow)"/>` : ""}
             <rect x="${x}" y="${y+11}" width="164" height="32" rx="4" fill="#1b3042"/><text x="${x+82}" y="${y+32}" text-anchor="middle" style="fill:#e9f4ff">${escape(node)}</text>`;
         }).join("")}</g>`;
     }).join("")}</svg>`;
@@ -298,4 +315,36 @@ async function init() {
 
 init().catch((error) => {
   $("load-status").textContent = `Research bundle unavailable (${error.message}). Serve the dashboard through ui/server.py.`;
+});
+
+const tooltip = document.createElement("div");
+tooltip.className = "chart-tooltip";
+tooltip.hidden = true;
+document.body.append(tooltip);
+document.addEventListener("pointermove", (event) => {
+  const svg = event.target.closest("svg[data-chart]");
+  document.querySelectorAll(".crosshair").forEach(line => line.setAttribute("visibility","hidden"));
+  if (!svg) { tooltip.hidden = true; return; }
+  const frame = chartFrames.get(svg.dataset.chart);
+  const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const index = Math.max(0,Math.min(14,Math.round((point.x-64)/32)));
+  const offset = index-11;
+  const timestamp = new Date(frame.timestamp.replace(" ","T")+"+05:30");
+  timestamp.setTime(timestamp.getTime()+offset*3600000);
+  const exact = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"medium"}).format(timestamp);
+  const observed = index <= 11 ? frame.history_m[index] : frame.actual_m?.[offset-1];
+  const readings = [["Observed (WRD/NWDP)",observed],...models.map(model =>
+    [model,index === 11 ? frame.stage_m : offset > 0 ? frame.predictions_m[model]?.[offset-1] : null])];
+  tooltip.innerHTML = `<strong>${exact} IST</strong>` + readings.map(([label,value]) =>
+    `<div>${label} ? ${value == null ? "Unavailable" : format(value,3)+" m / "+format((value-frame.stage_m)*1000,1)+" mm ?"}</div>`).join("");
+  tooltip.hidden = false;
+  tooltip.style.left = Math.max(8,Math.min(event.clientX+14,innerWidth-tooltip.offsetWidth-8))+"px";
+  tooltip.style.top = Math.max(8,Math.min(event.clientY+14,innerHeight-tooltip.offsetHeight-8))+"px";
+  const line = svg.querySelector(".crosshair");
+  line.setAttribute("x1",64+index*32);
+  line.setAttribute("x2",64+index*32);
+  line.setAttribute("visibility","visible");
+});
+document.addEventListener("pointerout",event => {
+  if (event.target.closest?.("svg[data-chart]") && !event.relatedTarget?.closest?.("svg[data-chart]")) tooltip.hidden = true;
 });

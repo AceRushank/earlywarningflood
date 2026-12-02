@@ -36,7 +36,7 @@
       <div class="page-head"><div><div class="eyebrow">VISHNUPURI BARRAGE</div><h1>Forecast &amp; Replay</h1><p>Follow a 48-hour measured surge, crest and recession.</p></div><span class="tag">HISTORICAL EVENT REPLAY</span></div>
       <div class="panel replay-controls">
         <div class="flex"><button id="play">Play</button><label>Speed <select id="speed"><option>1x</option><option>2x</option><option>4x</option></select></label><output id="hour" for="timeline"></output></div>
-        <label class="timeline">Replay hour <input id="timeline" type="range" min="0" max="47" value="8"></label>
+        <label class="timeline">Replay hour <span id="phase-bands" aria-hidden="true"></span><input id="timeline" type="range" min="0" max="47" value="8"></label>
         <div id="events" class="pills"></div>
       </div>
       <div id="replay-view"></div>
