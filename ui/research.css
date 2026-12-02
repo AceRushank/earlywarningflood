@@ -456,3 +456,17 @@ footer span {
 .svg-scroll [role=button] {
   cursor:pointer;
 }
+
+#legacy-research summary {
+  cursor: pointer;
+  color: var(--cyan);
+}
+
+.legacy-frame {
+  display: block;
+  width: 100%;
+  height: min(75vh, 55rem);
+  margin-top: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+}

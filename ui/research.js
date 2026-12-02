@@ -205,6 +205,14 @@ function renderAudit() {
   }).join("");
 }
 
+$("legacy-research").addEventListener("toggle", (event) => {
+  const archive = event.currentTarget;
+  const iframe = archive.querySelector("iframe");
+  if (archive.open && !iframe.hasAttribute("srcdoc")) {
+    iframe.srcdoc = '<!doctype html><html lang="en">' + $("legacy-dashboard").innerHTML + '</html>';
+  }
+});
+
 async function init() {
   const response = await fetch("research_data.json");
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
