@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import json
 import math
+import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -108,6 +110,32 @@ def _latest_csv_reading(csv_name: Optional[str]) -> Optional[tuple[str, float, f
     return ts, s0, (s0 - s1) * 1000.0, (s0 - s3) * 1000.0
 
 
+def format_age(hours: float) -> str:
+    if hours > 48.0:
+        days = int(hours // 24)
+        rem_h = int(round(hours % 24))
+        return f"{days}d {rem_h}h (Archive)"
+    return f"{hours:.1f}h"
+
+
+def _refresh_nwdp_telemetry() -> bool:
+    """Invoke fetch_nwdp_stations.py with a 15s timeout to pull fresh NWDP river stages."""
+    script = REPO_ROOT / "scripts" / "fetch_nwdp_stations.py"
+    if not script.exists():
+        return False
+    try:
+        res = subprocess.run(
+            [sys.executable, str(script)],
+            cwd=str(REPO_ROOT),
+            timeout=15,
+            capture_output=True,
+            text=True,
+        )
+        return res.returncode == 0
+    except Exception:
+        return False
+
+
 def build_live_mosdac_payload(force_refresh: bool = False) -> Dict[str, Any]:
     """Return live or gracefully cached MOSDAC + 7-station operational payload."""
     now_ist = datetime.now(IST)
@@ -122,6 +150,7 @@ def build_live_mosdac_payload(force_refresh: bool = False) -> Dict[str, Any]:
 
     from river_forecasting.src.crest_m08 import CrestM08Forecaster
 
+    nwdp_refreshed = _refresh_nwdp_telemetry() if force_refresh else False
     research = json.loads(RESEARCH_JSON.read_text(encoding="utf-8"))
     forecaster = CrestM08Forecaster()
 
@@ -190,8 +219,10 @@ def build_live_mosdac_payload(force_refresh: bool = False) -> Dict[str, Any]:
             "stage_m": round(stage_m, 3),
             "thresholds_m_msl": thresholds,
             "margin_to_danger_mm": margin_mm,
+            "margin_label": f"{margin_mm:.1f} mm" if margin_mm is not None else "Normal (Baseline)",
             "timestamp_ist": ts_str,
             "telemetry_age_hours": age_h,
+            "telemetry_age_label": format_age(age_h),
             "dH_1h_mm": round(dh1, 1),
             "dH_3h_mm": round(dh3, 1),
             "d2H_mm_h2": round(float(base_sc.get("d2H", 0.0)), 1),
@@ -205,12 +236,14 @@ def build_live_mosdac_payload(force_refresh: bool = False) -> Dict[str, Any]:
     payload = {
         "feed_status": "LIVE" if is_live else "CACHED / OFFLINE",
         "mosdac_status": "CONNECTED" if mosdac_info["connected"] else "OFFLINE / FALLBACK",
+        "nwdp_refreshed": nwdp_refreshed,
         "latest_mosdac_granule": mosdac_info["granule"],
         "polled_at_ist": now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
         "polled_iso": now_ist.isoformat(),
         "max_telemetry_age_hours": max_age,
+        "max_telemetry_age_label": format_age(max_age),
         "explanation": (
-            f"All 7 stations report telemetry age >3.0h (max {max_age:.1f}h) in the current archive/dry-season feed, "
+            f"All 7 stations report telemetry age >3.0h (max {format_age(max_age)}) in the current archive/dry-season feed, "
             "so CREST-M08 automatically engages the stale-telemetry safety lock (gamma_t = 0.00) rather than extrapolating stale water levels."
             if max_age > 3.0
             else "Live gauge telemetry is within the 3.0h freshness gate; CREST-M08 active regime gating is enabled."

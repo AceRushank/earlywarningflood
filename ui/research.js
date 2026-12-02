@@ -742,6 +742,16 @@ async function fetchLiveMosdac(refresh = false) {
   }
 }
 
+function formatAge(hours) {
+  if (hours == null || !Number.isFinite(hours)) return "—";
+  if (hours > 48) {
+    const days = Math.floor(hours / 24);
+    const remH = Math.round(hours % 24);
+    return `${days}d ${remH}h (Archive)`;
+  }
+  return `${format(hours, 1)}h`;
+}
+
 function renderLiveMosdac() {
   const payload = liveMosdacData;
   if (!payload) return;
@@ -750,7 +760,7 @@ function renderLiveMosdac() {
       <div class="sync-bar-badges">
         <span class="status-badge ${isLive ? "live" : "offline"}">${escape(payload.feed_status)}</span>
         <span class="badge-prototype">MOSDAC: ${escape(payload.mosdac_status)}</span>
-        <span class="badge-prototype">Max Age: ${format(payload.max_telemetry_age_hours, 1)}h</span>
+        <span class="badge-prototype">Max Age: ${escape(payload.max_telemetry_age_label || formatAge(payload.max_telemetry_age_hours))}</span>
         <span class="muted">Last poll: ${escape(payload.polled_at_ist)}</span>
       </div>
       <p class="muted">${escape(payload.explanation)} (Granule: ${escape(payload.latest_mosdac_granule)})</p>
@@ -760,7 +770,8 @@ function renderLiveMosdac() {
 
   $("mosdac-grid").innerHTML = payload.stations.map((s) => {
     const fc3 = s.forecast_m ? `${format(s.forecast_m[2], 3)} m` : "Locked (>3.0h)";
-    const marginTxt = s.margin_to_danger_mm == null ? "—" : `${format(s.margin_to_danger_mm, 1)} mm`;
+    const marginTxt = s.margin_to_danger_mm == null ? "Normal (Baseline)" : `${format(s.margin_to_danger_mm, 1)} mm`;
+    const ageTxt = s.telemetry_age_label || formatAge(s.telemetry_age_hours);
     const stale = s.gate_status === "STALE" || s.telemetry_age_hours > 3.0;
     const pillCls = stale ? "offline" : "live";
     return `<article class="card">
@@ -774,7 +785,7 @@ function renderLiveMosdac() {
         <div><span>Current Stage</span><strong>${format(s.stage_m, 3)} m</strong></div>
         <div><span>Danger Margin</span><strong>${marginTxt}</strong></div>
         <div><span>CREST-M08 +3h</span><strong>${fc3}</strong></div>
-        <div><span>Telemetry Age</span><strong>${format(s.telemetry_age_hours, 1)}h</strong></div>
+        <div><span>Telemetry Age</span><strong>${escape(ageTxt)}</strong></div>
       </div>
       <p class="kpi-explain">Observed: ${escape(s.timestamp_ist)}</p>
       <button type="button" data-load-mosdac="${escape(s.id)}">Load in 3D &amp; XAI</button>
