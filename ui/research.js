@@ -1,0 +1,280 @@
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const models = ["M01", "CREST-M07", "CREST-M08"];
+const horizons = ["+1h", "+2h", "+3h"];
+const color = {M01: "#ffcb75", "CREST-M07": "#ccf477", "CREST-M08": "#58e3ef"};
+const dash = {M01: "2 5", "CREST-M07": "8 5", "CREST-M08": ""};
+const labels = {SURGE: "Trend gate open", PERSISTENCE: "Persistence", RESERVOIR_LOCK: "Reservoir lock", STALE: "Forecast blocked"};
+const format = (value, digits = 2) => value == null ? "—" : Number(value).toFixed(digits);
+const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const panel = (title, content, extra = "") => `<article class="panel"><header><h2>${title}</h2>${extra}</header>${content}</article>`;
+const table = (headers, rows) => `<div class="table-wrap"><table><thead><tr>${headers.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const row = (label, values) => `<tr><th scope="row">${label}</th>${values.map((x) => `<td>${x}</td>`).join("")}</tr>`;
+const bar = (ratio, fill = "") => `<span class="bar" aria-hidden="true"><i style="width:${Math.min(100, Math.max(0, ratio * 100))}%;background-color:${fill}"></i></span>`;
+
+let data, timer, activeTab = "live", preset = "Rising Surge (+45 mm/h)", basin = "";
+let previousWater;
+
+function tab(target, focus = false) {
+  if (target !== "replay") stopReplay();
+  activeTab = target;
+  document.querySelectorAll("[role=tab]").forEach((button) => {
+    const selected = button.getAttribute("aria-controls") === target;
+    button.setAttribute("aria-selected", selected);
+    button.tabIndex = selected ? 0 : -1;
+    $(button.getAttribute("aria-controls")).hidden = !selected;
+    if (selected && focus) button.focus();
+  });
+  if (target === "quality") renderFreshness();
+}
+
+function channel(frame, station) {
+  const stage = frame.stage_m;
+  const levels = Object.entries(station.thresholds_m_msl);
+  const stages = Object.values(station.scenarios).map((item) => item.stage_m);
+  const lower = Math.min(...stages, ...levels.map(([, x]) => x)) - .34;
+  const upper = Math.max(...stages, ...levels.map(([, x]) => x)) + .36;
+  const y = (v) => 30 + 176 * (upper - v) / (upper - lower);
+  const surface = y(stage);
+  const left = 44 + (surface - 30) * .55;
+  const right = 322 - (surface - 30) * .55;
+  const datumColors = {Warning: "#ffcb75", Danger: "#ff8d8d", FRL: "#ccf477"};
+  const datum = levels.map(([name, value]) => `<line x1="39" x2="348" y1="${y(value)}" y2="${y(value)}" stroke="${datumColors[name]}" stroke-dasharray="5 5"/><text x="354" y="${y(value) + 4}" style="fill:${datumColors[name]}">${name} ${format(value)}</text>`).join("");
+  const grid = Array.from({length: 6}, (_, i) => `<line x1="38" x2="349" y1="${30 + i * 35}" y2="${30 + i * 35}" stroke="#2a3c51"/>`).join("");
+  return `<svg viewBox="0 0 485 236" role="img" aria-label="Trapezoidal channel at ${format(stage,3)} meters">
+    <defs><linearGradient id="water-fill" x2="0" y2="1"><stop stop-color="#397f9f"/><stop offset="1" stop-color="#1c405d"/></linearGradient></defs>
+    <path d="M38 26H349V208H38Z" fill="#0c1826"/>${grid}
+    <path d="M38 30H44L141 206H225L322 30H349V219H38Z" fill="#233747"/>
+    <g id="water-layer"><path class="water" d="M${left} ${surface}H${right}L225 206H141Z" fill="url(#water-fill)"/><path d="M${left} ${surface}H${right}" stroke="#58e3ef" stroke-width="2"/></g>
+    <path d="M38 30H44L141 206H225L322 30H349" fill="none" stroke="#879fb3" stroke-width="2"/>${datum}
+    <text x="39" y="232">CHANNEL SECTION</text><text x="348" y="232" text-anchor="end">STAGE · m</text>
+  </svg>`;
+}
+
+function hydrograph(frame, id) {
+  const history = frame.history_m;
+  const stage = frame.stage_m;
+  const values = [...history, ...Object.values(frame.predictions_m).flat().filter(Number.isFinite)];
+  const lo = Math.min(...values) - .01, hi = Math.max(...values) + .01;
+  const x = (i) => 64 + 32 * i, y = (v) => 26 + 146 * (hi - v) / (hi - lo);
+  const points = (series, offset) => series.map((v, i) => `${x(i + offset)},${y(v)}`).join(" ");
+  const axes = Array.from({length: 5}, (_, i) => {
+    const tick = hi - i * (hi - lo) / 4;
+    return `<line x1="64" x2="512" y1="${y(tick)}" y2="${y(tick)}" stroke="#2a3c51"/><text x="59" y="${y(tick) + 4}" text-anchor="end">${format(tick,3)}</text>`;
+  }).join("");
+  const ticks = [0, 3, 7, 11, 12, 13, 14].map((i) => `<text x="${x(i)}" y="197" text-anchor="middle">${i === 11 ? "t" : (i > 11 ? "+" : "") + (i - 11) + "h"}</text>`).join("");
+  const lines = [...models].reverse().map((model) => {
+    const series = frame.predictions_m[model];
+    return series ? `<polyline points="${points([stage, ...series], 11)}" fill="none" stroke="${color[model]}" stroke-width="2.7" stroke-dasharray="${dash[model]}"/>` : "";
+  }).join("");
+  return `<svg viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of simulated stage and three-hour model forecasts in meters</title>
+    <rect x="${x(11)}" y="26" width="96" height="146" fill="#153141"/>${axes}
+    <line x1="${x(11)}" x2="${x(11)}" y1="26" y2="174" stroke="#63849b"/>
+    <polyline points="${points(history, 0)}" fill="none" stroke="#e9f4ff" stroke-width="2.2"/>
+    ${lines}<circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="#e9f4ff"/>${ticks}</svg>
+    <div class="legend"><span><i style="color:#e9f4ff"></i>Observed (sim.)</span>${models.map((model) => `<span><i class="${model.replace("CREST-", "")}" style="color:${color[model]}"></i>${model}</span>`).join("")}</div>`;
+}
+
+function diagnostics(frame) {
+  const wet = frame.precip_3h >= 20;
+  return table(["Signal", "Value", "Gate context"], [
+    row("dH_1h", [`${format(frame.dH_1h,1)} mm/h`, `&gt; ${wet ? 5 : 10} mm/h`]),
+    row("dH_3h", [`${format(frame.dH_3h,1)} mm/3h`, `&gt; ${wet ? 8 : 15} mm/3h`]),
+    row("d²H", [`${format(frame.d2H,1)} mm/h²`, "Crest brake / surge acceleration"]),
+    row("P_3h · γ", [`${frame.precip_3h == null ? "Unavailable" : frame.precip_3h + " mm"} · ${format(frame.gamma)}`, wet ? "Wet gate" : "Stage-only gate"]),
+  ]);
+}
+
+function forecasts(frame) {
+  const values = frame.predictions_m["CREST-M08"];
+  return `<div class="forecasts">${horizons.map((h, i) => `<div class="forecast">${h}<strong>${values ? format(values[i], 3) + " m" : "Blocked"}</strong>${values ? format((values[i] - frame.stage_m) * 1000, 1) + " mm Δ" : "Stale telemetry"}</div>`).join("")}</div>`;
+}
+
+function current() {
+  return data.stations[$("station").value].scenarios[preset];
+}
+
+function renderLive() {
+  const station = data.stations[$("station").value];
+  if (preset === "Regulated Reservoir Lock" && station.regime !== "RESERVOIR") preset = "Rising Surge (+45 mm/h)";
+  const frame = current();
+  $("presets").innerHTML = Object.keys(station.scenarios).map((name) => `<button data-preset="${escape(name)}" aria-pressed="${name === preset}">${escape(name)}</button>`).join("");
+  $("monitor").innerHTML = `<div class="grid">${panel("River channel cross-section", channel(frame, station), `<span class="metric">${format(frame.stage_m,3)} m</span>`)}
+    ${panel("Stage hydrograph", hydrograph(frame, "live-chart"), `<span class="${frame.status === "STALE" ? "blocked" : "good"}">${labels[frame.status]}</span>`)}</div>
+    <div class="grid equal">${panel("Pre-gate diagnostics", diagnostics(frame), `<span class="muted">${frame.telemetry_age_hours}h telemetry age</span>`)}
+    ${panel("CREST-M08 forecast", forecasts(frame), `<span class="muted">${station.reach}</span>`)}</div>`;
+  const water = $("water-layer");
+  const depth = water.getBBox().height;
+  if (depth > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches && water.animate) {
+    water.animate([{transform: `scaleY(${previousWater ? previousWater / depth : .65})`}, {transform:"scaleY(1)"}], {duration: 430, easing: "ease-out"});
+  }
+  previousWater = depth;
+}
+
+function renderReplay() {
+  const frame = data.replay.frames[Number($("timeline").value)];
+  $("hour").textContent = `t = ${String(frame.hour).padStart(2, "0")}h / 47h`;
+  const limit = Math.max(1, ...Object.values(frame.residual_mm).flat().filter(Number.isFinite).map(Math.abs));
+  const residuals = table(["Model", ...horizons], models.map((model) => row(model,
+    frame.residual_mm[model].map((value) => value == null ? "Unavailable" :
+      `${value > 0 ? "+" : ""}${format(value,1)} mm${bar(Math.abs(value) / limit, color[model])}`))));
+  $("replay-view").innerHTML = `<div class="grid equal">${panel("Replay hydrograph", hydrograph(frame, "replay-chart"), `<span class="metric">${format(frame.stage_m,3)} m</span>`)}
+    ${panel("Kinematic HUD", diagnostics(frame), `<span class="good">${labels[frame.status]}</span>`)}</div>
+    ${panel("Residual error comparison", residuals + '<p class="muted">Forecast minus synthetic stage at the target hour.</p>')}`;
+}
+
+function stopReplay() {
+  clearInterval(timer);
+  timer = null;
+  $("play").textContent = "Play";
+}
+
+function startReplay() {
+  if (Number($("timeline").value) === 47) $("timeline").value = "0";
+  renderReplay();
+  $("play").textContent = "Pause";
+  timer = setInterval(() => {
+    $("timeline").value = String(Number($("timeline").value) + 1);
+    renderReplay();
+    if (Number($("timeline").value) === 47) stopReplay();
+  }, 1000 / parseInt($("speed").value, 10));
+}
+
+function metricTable(metrics) {
+  return table(["Model", "Horizon", "Pairs", "MAE · mm", "vs M01", "Roll-over N", "Roll-over MAE · mm"], models.flatMap((model) =>
+    horizons.map((h) => {
+      const m = metrics[model][h], baseline = metrics.M01[h].mae_mm;
+      const percent = m.mae_mm == null || !baseline ? null : (m.mae_mm / baseline - 1) * 100;
+      const scale = Math.max(...models.map((name) => metrics[name][h].mae_mm || 0), 1);
+      return row(model, [h, m.n.toLocaleString(), format(m.mae_mm,3) + bar((m.mae_mm || 0) / scale, color[model]),
+        percent == null ? "—" : `${percent > 0 ? "+" : ""}${format(percent,1)}%`, m.rollover_n.toLocaleString(), format(m.rollover_mae_mm,3)]);
+    })));
+}
+
+function renderResults(filter = "All basins") {
+  $("cohorts").innerHTML = ["All basins", ...Object.keys(data.benchmark.vishnupuri_cohorts)].map((name) =>
+    `<button data-cohort="${escape(name)}" aria-pressed="${name === filter}">${escape(name)}</button>`).join("");
+  if (filter === "All basins") {
+    $("results").innerHTML = Object.entries(data.benchmark.basins).map(([name, metrics]) => panel(escape(name), metricTable(metrics))).join("");
+  } else {
+    const cohort = data.benchmark.vishnupuri_cohorts[filter];
+    $("results").innerHTML = panel(escape(filter), metricTable(cohort.metrics), `<span class="muted">${escape(cohort.start_ist)} to ${escape(cohort.end_ist)} IST</span>`);
+  }
+}
+
+function renderPoster() {
+  const evaluation = data.poster[$("poster-select").value];
+  const names = Object.keys(evaluation.horizons["+1h"].models);
+  $("poster").innerHTML = table(["Architecture", ...horizons.map((h) => h + " MAE · mm")], names.map((model) =>
+    row(escape(model), horizons.map((h) => format(evaluation.horizons[h].models[model]?.mae_m * 1000, 1)))));
+}
+
+function renderStations() {
+  const groups = Object.entries(data.benchmark.basins);
+  $("routing").innerHTML = `<svg viewBox="0 0 900 280" aria-label="Four Maharashtra basin routing schematic">
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#58e3ef"/></marker></defs>
+    ${groups.map(([name], i) => {
+      const y = 12 + 65 * i, nodes = Object.keys(data.stations).filter((s) => data.stations[s].basin === name);
+      const selected = name === basin;
+      return `<g tabindex="0" role="button" aria-label="${name} stations" aria-pressed="${selected}" data-basin="${name}">
+        <rect x="10" y="${y}" width="880" height="55" rx="7" fill="${selected ? "#153841" : "#101b29"}" stroke="${selected ? "#58e3ef" : "#2a3c51"}"/>
+        <text x="26" y="${y+33}" style="fill:#58e3ef;font-weight:bold">${name.toUpperCase()}</text>
+        ${nodes.map((node,j) => {
+          const x = 170 + j * 235;
+          return `${j ? `<line x1="${x-70}" x2="${x-9}" y1="${y+27}" y2="${y+27}" stroke="#58e3ef" marker-end="url(#arrow)"/>` : ""}
+            <rect x="${x}" y="${y+11}" width="164" height="32" rx="4" fill="#1b3042"/><text x="${x+82}" y="${y+32}" text-anchor="middle" style="fill:#e9f4ff">${escape(node)}</text>`;
+        }).join("")}</g>`;
+    }).join("")}</svg>`;
+  $("station-cards").innerHTML = Object.entries(data.stations).filter(([, s]) => !basin || s.basin === basin).map(([name, s]) =>
+    `<article class="card"><h3>${escape(name)}</h3><p>${s.basin} · ${s.regime} · ${s.reach}</p><p>${Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m MSL`).join(" · ") || "Reference thresholds unavailable"}</p><button data-load="${escape(name)}">Load in Live Monitor</button></article>`).join("");
+}
+
+function renderFreshness() {
+  const age = current().telemetry_age_hours;
+  $("freshness").innerHTML = `<h2>3.0-hour freshness gate</h2><p>Scenario telemetry age <strong>${format(age,1)}h</strong> · <strong class="${age > 3 ? "blocked" : "good"}">${age > 3 ? "BLOCKED" : "FRESH"}</strong>. At ages above 3.0h, live forecasts are blocked.</p>`;
+}
+
+function renderAudit() {
+  $("audit").innerHTML = Object.entries(data.stations).map(([name, station]) => {
+    const s = data.benchmark.stations[name], jump = station.telemetry_audit.max_hourly_jump_m;
+    return `<article class="card"><h3>${escape(name)}</h3><p>${s.stage_samples.toLocaleString()} usable observations</p>
+      <p class="${s.conflicting_stage_timestamps ? "warn" : ""}">${s.conflicting_stage_timestamps.toLocaleString()} conflicting timestamps</p>
+      <p class="${jump > 150 ? "warn" : ""}">Max hourly jump ${jump == null ? "unavailable" : format(jump, 3) + " m"}</p>
+      ${jump > 150 ? '<p class="warn">Potential gauge datum or sensor discontinuity.</p>' : ""}</article>`;
+  }).join("");
+}
+
+async function init() {
+  const response = await fetch("research_data.json");
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  data = await response.json();
+  $("station").innerHTML = Object.keys(data.stations).map((name) => `<option>${escape(name)}</option>`).join("");
+  $("station").onchange = renderLive;
+  $("presets").onclick = (event) => {
+    const name = event.target.closest("button")?.dataset.preset;
+    if (!name) return;
+    preset = name;
+    if (preset === "Regulated Reservoir Lock" && data.stations[$("station").value].regime !== "RESERVOIR") $("station").value = "Suki Dam";
+    renderLive();
+    [...$("presets").children].find((button) => button.dataset.preset === preset)?.focus();
+  };
+  $("timeline").oninput = renderReplay;
+  $("play").onclick = () => timer ? stopReplay() : startReplay();
+  $("speed").onchange = () => { if (timer) { stopReplay(); startReplay(); } };
+  $("events").innerHTML = Object.entries(data.replay.events).map(([name, hour]) => `<button data-hour="${hour}">${escape(name)}</button>`).join("");
+  $("events").onclick = (event) => {
+    const hour = event.target.closest("button")?.dataset.hour;
+    if (hour == null) return;
+    $("timeline").value = hour;
+    renderReplay();
+  };
+  const pooled = data.benchmark.pooled;
+  const pairs = pooled.M01["+1h"].n.toLocaleString();
+  $("executive").innerHTML = `<h2>Paired comparison · ${pairs} +1h forecasts</h2><p>At +1h, pooled MAE is ${format(pooled.M01["+1h"].mae_mm,3)} mm for M01, ${format(pooled["CREST-M07"]["+1h"].mae_mm,3)} mm for M07, and ${format(pooled["CREST-M08"]["+1h"].mae_mm,3)} mm for M08. Archive periods vary by station.</p>`;
+  $("cohorts").onclick = (event) => {
+    const name = event.target.closest("button")?.dataset.cohort;
+    if (name) { renderResults(name); [...$("cohorts").children].find((b) => b.dataset.cohort === name)?.focus(); }
+  };
+  $("poster-select").innerHTML = Object.keys(data.poster).map((name) => `<option value="${escape(name)}">${escape(name.replaceAll("_", " "))}</option>`).join("");
+  $("poster-select").onchange = renderPoster;
+  const chooseBasin = (event) => {
+    const name = event.target.closest("[data-basin]")?.dataset.basin;
+    if (name) { basin = basin === name ? "" : name; renderStations(); $("routing").querySelector(`[data-basin="${name}"]`)?.focus(); }
+  };
+  $("routing").onclick = chooseBasin;
+  $("routing").onkeydown = (event) => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseBasin(event); }
+  };
+  $("station-cards").onclick = (event) => {
+    const name = event.target.closest("button")?.dataset.load;
+    if (name) {
+      $("station").value = name;
+      tab("live");
+      renderLive();
+      $("station").focus();
+    }
+  };
+  const tabs = [...$("tabs").querySelectorAll("[role=tab]")];
+  tabs.forEach((button, index) => {
+    button.onclick = () => tab(button.getAttribute("aria-controls"));
+    button.onkeydown = (event) => {
+      const next = {ArrowLeft: (index + 4) % 5, ArrowRight: (index + 1) % 5, Home: 0, End: 4}[event.key];
+      if (next == null) return;
+      event.preventDefault();
+      tab(tabs[next].getAttribute("aria-controls"), true);
+    };
+  });
+  tab(activeTab);
+  renderLive();
+  renderReplay();
+  renderResults();
+  renderPoster();
+  renderStations();
+  renderAudit();
+  $("load-status").hidden = true;
+}
+
+init().catch((error) => {
+  $("load-status").textContent = `Research bundle unavailable (${error.message}). Serve the dashboard through ui/server.py.`;
+});

@@ -1,0 +1,6654 @@
+{
+  "benchmark": {
+    "settings": {
+      "rollover_definition": "H(t-1) < H(t) and H(t+1) <= H(t), used for scoring only",
+      "telemetry_age_hours": 0.0,
+      "rainfall_availability": "Three complete consecutive hourly bins ending by the origin, or a supplied trailing 3h accumulation",
+      "reservoir_discharge_available": false
+    },
+    "stations": {
+      "Vishnupuri Barrage": {
+        "basin": "Godavari",
+        "regime": "ALLUVIAL",
+        "stage_samples": 6781,
+        "first_sample_ist": "2024-07-04 00:00:00",
+        "last_sample_ist": "2026-10-09 23:00:00",
+        "conflicting_stage_timestamps": 0,
+        "origins_with_rainfall": 2002,
+        "origins_with_wet_gate_rainfall": 6,
+        "sources": [
+          "data/events_2026/vishnupuri_telemetry_event_a_2026.csv",
+          "data/historical/dataset_2026_full_season_aligned.csv",
+          "data/historical/dataset_2026_september_aligned.csv",
+          "data/historical/downstream_predictions_2026.csv",
+          "data/historical/event_july2026_predictions.csv",
+          "data/historical/test_predictions_2026.csv",
+          "data/historical/vishnupuri_telemetry_2026_probe.csv",
+          "river_forecasting/outputs/backup_phase1/event1_aligned_rainfall_stage.csv",
+          "river_forecasting/outputs/event1_aligned_rainfall_stage.csv",
+          "river_forecasting/outputs/phase5_upstream_telemetry/experiment_predictions.csv",
+          "river_forecasting/outputs/phase6_medium_range/row_level_predictions.csv",
+          "river_forecasting/outputs/stage_observations.csv"
+        ],
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 6071,
+              "mae_mm": 11.929830340965449,
+              "rollover_n": 1513,
+              "rollover_mae_mm": 10.555849306015258
+            },
+            "+2h": {
+              "n": 6042,
+              "mae_mm": 16.787156570671943,
+              "rollover_n": 1470,
+              "rollover_mae_mm": 13.306802721088227
+            },
+            "+3h": {
+              "n": 6026,
+              "mae_mm": 21.3448390308664,
+              "rollover_n": 1466,
+              "rollover_mae_mm": 16.37926330150103
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 6071,
+              "mae_mm": 11.954949761159835,
+              "rollover_n": 1513,
+              "rollover_mae_mm": 13.339722405816975
+            },
+            "+2h": {
+              "n": 6042,
+              "mae_mm": 16.964788149619306,
+              "rollover_n": 1470,
+              "rollover_mae_mm": 17.170238095237945
+            },
+            "+3h": {
+              "n": 6026,
+              "mae_mm": 21.4039163624296,
+              "rollover_n": 1466,
+              "rollover_mae_mm": 20.474079126876035
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 6071,
+              "mae_mm": 12.225242958326701,
+              "rollover_n": 1513,
+              "rollover_mae_mm": 13.798050231329203
+            },
+            "+2h": {
+              "n": 6042,
+              "mae_mm": 17.420443561734565,
+              "rollover_n": 1470,
+              "rollover_mae_mm": 18.225324829931825
+            },
+            "+3h": {
+              "n": 6026,
+              "mae_mm": 21.963382550614117,
+              "rollover_n": 1466,
+              "rollover_mae_mm": 22.00540441678044
+            }
+          }
+        }
+      },
+      "Shivade": {
+        "basin": "Krishna",
+        "regime": "ALLUVIAL",
+        "stage_samples": 11752,
+        "first_sample_ist": "2022-06-10 11:00:00",
+        "last_sample_ist": "2024-12-18 17:00:00",
+        "conflicting_stage_timestamps": 0,
+        "origins_with_rainfall": 0,
+        "origins_with_wet_gate_rainfall": 0,
+        "sources": [
+          "data/telemetry/shivade.csv"
+        ],
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 5924,
+              "mae_mm": 11.453409858203921,
+              "rollover_n": 644,
+              "rollover_mae_mm": 5.077639751552237
+            },
+            "+2h": {
+              "n": 5900,
+              "mae_mm": 21.14576271186458,
+              "rollover_n": 555,
+              "rollover_mae_mm": 10.12612612612593
+            },
+            "+3h": {
+              "n": 5886,
+              "mae_mm": 30.19537886510352,
+              "rollover_n": 519,
+              "rollover_mae_mm": 13.429672447015292
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 5924,
+              "mae_mm": 10.3739027684,
+              "rollover_n": 644,
+              "rollover_mae_mm": 7.142857142856585
+            },
+            "+2h": {
+              "n": 5900,
+              "mae_mm": 19.59406779661057,
+              "rollover_n": 555,
+              "rollover_mae_mm": 12.16666666666706
+            },
+            "+3h": {
+              "n": 5886,
+              "mae_mm": 28.567787971457523,
+              "rollover_n": 519,
+              "rollover_mae_mm": 15.214354527939465
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 5924,
+              "mae_mm": 10.339888588791503,
+              "rollover_n": 644,
+              "rollover_mae_mm": 7.31909937888143
+            },
+            "+2h": {
+              "n": 5900,
+              "mae_mm": 19.480152542373183,
+              "rollover_n": 555,
+              "rollover_mae_mm": 12.5038738738743
+            },
+            "+3h": {
+              "n": 5886,
+              "mae_mm": 28.467563498130968,
+              "rollover_n": 519,
+              "rollover_mae_mm": 15.605267341041548
+            }
+          }
+        }
+      },
+      "Shigaon": {
+        "basin": "Krishna",
+        "regime": "ALLUVIAL",
+        "stage_samples": 18025,
+        "first_sample_ist": "2022-02-13 01:00:00",
+        "last_sample_ist": "2024-12-18 16:00:00",
+        "conflicting_stage_timestamps": 0,
+        "origins_with_rainfall": 0,
+        "origins_with_wet_gate_rainfall": 0,
+        "sources": [
+          "data/telemetry/shigaon.csv"
+        ],
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 15109,
+              "mae_mm": 8.214309352041846,
+              "rollover_n": 360,
+              "rollover_mae_mm": 9.666666666668927
+            },
+            "+2h": {
+              "n": 15057,
+              "mae_mm": 15.812578866972046,
+              "rollover_n": 350,
+              "rollover_mae_mm": 11.11428571428535
+            },
+            "+3h": {
+              "n": 14987,
+              "mae_mm": 23.207446453592816,
+              "rollover_n": 349,
+              "rollover_mae_mm": 17.765042979942173
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 15109,
+              "mae_mm": 6.649348070686439,
+              "rollover_n": 360,
+              "rollover_mae_mm": 12.958333333335595
+            },
+            "+2h": {
+              "n": 15057,
+              "mae_mm": 13.492727634986947,
+              "rollover_n": 350,
+              "rollover_mae_mm": 13.914285714285402
+            },
+            "+3h": {
+              "n": 14987,
+              "mae_mm": 20.50502101821552,
+              "rollover_n": 349,
+              "rollover_mae_mm": 20.093123209168898
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 15109,
+              "mae_mm": 6.698060758488399,
+              "rollover_n": 360,
+              "rollover_mae_mm": 12.743055555557817
+            },
+            "+2h": {
+              "n": 15057,
+              "mae_mm": 13.445834163511872,
+              "rollover_n": 350,
+              "rollover_mae_mm": 13.60878571428561
+            },
+            "+3h": {
+              "n": 14987,
+              "mae_mm": 20.309342930539486,
+              "rollover_n": 349,
+              "rollover_mae_mm": 20.060229226360615
+            }
+          }
+        }
+      },
+      "Ankali Bridge": {
+        "basin": "Krishna",
+        "regime": "ALLUVIAL",
+        "stage_samples": 17480,
+        "first_sample_ist": "2022-02-12 14:00:00",
+        "last_sample_ist": "2024-12-18 16:00:00",
+        "conflicting_stage_timestamps": 0,
+        "origins_with_rainfall": 0,
+        "origins_with_wet_gate_rainfall": 0,
+        "sources": [
+          "data/telemetry/ankali_bridge.csv"
+        ],
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 14584,
+              "mae_mm": 14.335573230937987,
+              "rollover_n": 1478,
+              "rollover_mae_mm": 7.672530446549335
+            },
+            "+2h": {
+              "n": 14507,
+              "mae_mm": 26.408630316399208,
+              "rollover_n": 1410,
+              "rollover_mae_mm": 14.83687943262352
+            },
+            "+3h": {
+              "n": 14432,
+              "mae_mm": 38.08134700665216,
+              "rollover_n": 1421,
+              "rollover_mae_mm": 20.92892329345476
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 14584,
+              "mae_mm": 12.169157981349723,
+              "rollover_n": 1478,
+              "rollover_mae_mm": 10.737483085250282
+            },
+            "+2h": {
+              "n": 14507,
+              "mae_mm": 23.25928861928746,
+              "rollover_n": 1410,
+              "rollover_mae_mm": 18.11879432624064
+            },
+            "+3h": {
+              "n": 14432,
+              "mae_mm": 34.45000692904682,
+              "rollover_n": 1421,
+              "rollover_mae_mm": 24.524982406755466
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 14584,
+              "mae_mm": 12.220447065277193,
+              "rollover_n": 1478,
+              "rollover_mae_mm": 10.926928281461379
+            },
+            "+2h": {
+              "n": 14507,
+              "mae_mm": 23.2695267801753,
+              "rollover_n": 1410,
+              "rollover_mae_mm": 18.467854609928555
+            },
+            "+3h": {
+              "n": 14432,
+              "mae_mm": 34.42369612666315,
+              "rollover_n": 1421,
+              "rollover_mae_mm": 25.523174700914538
+            }
+          }
+        }
+      },
+      "Suki Dam": {
+        "basin": "Tapi",
+        "regime": "RESERVOIR",
+        "stage_samples": 38382,
+        "first_sample_ist": "2021-10-21 16:00:00",
+        "last_sample_ist": "2026-12-01 23:00:00",
+        "conflicting_stage_timestamps": 0,
+        "origins_with_rainfall": 0,
+        "origins_with_wet_gate_rainfall": 0,
+        "sources": [
+          "data/telemetry/suki_dam.csv"
+        ],
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 35439,
+              "mae_mm": 7.2838398374672995,
+              "rollover_n": 8741,
+              "rollover_mae_mm": 7.0351218396065205
+            },
+            "+2h": {
+              "n": 35336,
+              "mae_mm": 23.825701833823867,
+              "rollover_n": 8575,
+              "rollover_mae_mm": 9.496676384839581
+            },
+            "+3h": {
+              "n": 35276,
+              "mae_mm": 52.921533053634306,
+              "rollover_n": 8548,
+              "rollover_mae_mm": 10.912962096397044
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 35439,
+              "mae_mm": 7.4950478286634565,
+              "rollover_n": 8741,
+              "rollover_mae_mm": 8.667944171147534
+            },
+            "+2h": {
+              "n": 35336,
+              "mae_mm": 24.285155365632793,
+              "rollover_n": 8575,
+              "rollover_mae_mm": 11.906793002915402
+            },
+            "+3h": {
+              "n": 35276,
+              "mae_mm": 53.533004025399805,
+              "rollover_n": 8548,
+              "rollover_mae_mm": 13.686242395882312
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 35439,
+              "mae_mm": 7.2838398374672995,
+              "rollover_n": 8741,
+              "rollover_mae_mm": 7.0351218396065205
+            },
+            "+2h": {
+              "n": 35336,
+              "mae_mm": 23.825701833823867,
+              "rollover_n": 8575,
+              "rollover_mae_mm": 9.496676384839581
+            },
+            "+3h": {
+              "n": 35276,
+              "mae_mm": 52.921533053634306,
+              "rollover_n": 8548,
+              "rollover_mae_mm": 10.912962096397044
+            }
+          }
+        }
+      },
+      "Gosekhurd Dam": {
+        "basin": "Wainganga",
+        "regime": "RESERVOIR",
+        "stage_samples": 25647,
+        "first_sample_ist": "2023-03-02 00:00:00",
+        "last_sample_ist": "2026-12-01 23:00:00",
+        "conflicting_stage_timestamps": 2595,
+        "origins_with_rainfall": 0,
+        "origins_with_wet_gate_rainfall": 0,
+        "sources": [
+          "data/telemetry/gosekhurd_dam.csv"
+        ],
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 22433,
+              "mae_mm": 147.39753933936626,
+              "rollover_n": 4698,
+              "rollover_mae_mm": 223.93124733929338
+            },
+            "+2h": {
+              "n": 22290,
+              "mae_mm": 151.0588604755496,
+              "rollover_n": 4565,
+              "rollover_mae_mm": 172.27645125958404
+            },
+            "+3h": {
+              "n": 22162,
+              "mae_mm": 165.84243299341216,
+              "rollover_n": 4552,
+              "rollover_mae_mm": 209.53888400703008
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 22433,
+              "mae_mm": 175.24537511701524,
+              "rollover_n": 4698,
+              "rollover_mae_mm": 358.06055768412097
+            },
+            "+2h": {
+              "n": 22290,
+              "mae_mm": 189.85315163750565,
+              "rollover_n": 4565,
+              "rollover_mae_mm": 348.98565169770023
+            },
+            "+3h": {
+              "n": 22162,
+              "mae_mm": 217.37857030051444,
+              "rollover_n": 4552,
+              "rollover_mae_mm": 434.04761643233775
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 22433,
+              "mae_mm": 147.39753933936626,
+              "rollover_n": 4698,
+              "rollover_mae_mm": 223.93124733929338
+            },
+            "+2h": {
+              "n": 22290,
+              "mae_mm": 151.0588604755496,
+              "rollover_n": 4565,
+              "rollover_mae_mm": 172.27645125958404
+            },
+            "+3h": {
+              "n": 22162,
+              "mae_mm": 165.84243299341216,
+              "rollover_n": 4552,
+              "rollover_mae_mm": 209.53888400703008
+            }
+          }
+        }
+      },
+      "Pauni Bridge": {
+        "basin": "Wainganga",
+        "regime": "ALLUVIAL",
+        "stage_samples": 23376,
+        "first_sample_ist": "2002-12-23 13:00:00",
+        "last_sample_ist": "2026-12-01 23:00:00",
+        "conflicting_stage_timestamps": 83,
+        "origins_with_rainfall": 0,
+        "origins_with_wet_gate_rainfall": 0,
+        "sources": [
+          "data/telemetry/pauni_bridge.csv"
+        ],
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 21076,
+              "mae_mm": 73.07188271019164,
+              "rollover_n": 3797,
+              "rollover_mae_mm": 17.028180142217582
+            },
+            "+2h": {
+              "n": 20907,
+              "mae_mm": 122.01449275362316,
+              "rollover_n": 3704,
+              "rollover_mae_mm": 27.15523758099359
+            },
+            "+3h": {
+              "n": 20837,
+              "mae_mm": 158.67039401065415,
+              "rollover_n": 3682,
+              "rollover_mae_mm": 41.45410103204788
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 21076,
+              "mae_mm": 81.7143670525716,
+              "rollover_n": 3797,
+              "rollover_mae_mm": 49.73926784303402
+            },
+            "+2h": {
+              "n": 20907,
+              "mae_mm": 135.9070765772229,
+              "rollover_n": 3704,
+              "rollover_mae_mm": 75.82923866090718
+            },
+            "+3h": {
+              "n": 20837,
+              "mae_mm": 175.22175697077316,
+              "rollover_n": 3682,
+              "rollover_mae_mm": 98.11892313959817
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 21076,
+              "mae_mm": 85.0329735243879,
+              "rollover_n": 3797,
+              "rollover_mae_mm": 58.77195154069007
+            },
+            "+2h": {
+              "n": 20907,
+              "mae_mm": 143.35828335007415,
+              "rollover_n": 3704,
+              "rollover_mae_mm": 95.83136271598275
+            },
+            "+3h": {
+              "n": 20837,
+              "mae_mm": 186.02573709627111,
+              "rollover_n": 3682,
+              "rollover_mae_mm": 127.54987622216198
+            }
+          }
+        }
+      }
+    },
+    "vishnupuri_cohorts": {
+      "July Surge Inception": {
+        "start_ist": "2026-07-30 00:00",
+        "end_ist": "2026-07-31 05:00",
+        "origins_with_rainfall": 26,
+        "origins_with_wet_gate_rainfall": 5,
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 29,
+              "mae_mm": 29.896551724138575,
+              "rollover_n": 3,
+              "rollover_mae_mm": 10.000000000009853
+            },
+            "+2h": {
+              "n": 28,
+              "mae_mm": 56.249999999999595,
+              "rollover_n": 3,
+              "rollover_mae_mm": 13.000000000014703
+            },
+            "+3h": {
+              "n": 27,
+              "mae_mm": 82.59259259259326,
+              "rollover_n": 3,
+              "rollover_mae_mm": 12.666666666670304
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 29,
+              "mae_mm": 19.000000000002494,
+              "rollover_n": 3,
+              "rollover_mae_mm": 13.000000000009853
+            },
+            "+2h": {
+              "n": 28,
+              "mae_mm": 38.517857142856734,
+              "rollover_n": 3,
+              "rollover_mae_mm": 17.500000000014705
+            },
+            "+3h": {
+              "n": 27,
+              "mae_mm": 61.07407407407475,
+              "rollover_n": 3,
+              "rollover_mae_mm": 7.416666666670305
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 29,
+              "mae_mm": 19.662068965519737,
+              "rollover_n": 3,
+              "rollover_mae_mm": 13.000000000009853
+            },
+            "+2h": {
+              "n": 28,
+              "mae_mm": 37.985178571425664,
+              "rollover_n": 3,
+              "rollover_mae_mm": 17.500000000014705
+            },
+            "+3h": {
+              "n": 27,
+              "mae_mm": 57.17025000000067,
+              "rollover_n": 3,
+              "rollover_mae_mm": 7.416666666670305
+            }
+          }
+        }
+      },
+      "September Tranquil": {
+        "start_ist": "2026-09-01 00:00",
+        "end_ist": "2026-09-30 23:00",
+        "origins_with_rainfall": 539,
+        "origins_with_wet_gate_rainfall": 0,
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 663,
+              "mae_mm": 4.984917043741698,
+              "rollover_n": 167,
+              "rollover_mae_mm": 5.532934131738098
+            },
+            "+2h": {
+              "n": 655,
+              "mae_mm": 5.760305343512616,
+              "rollover_n": 162,
+              "rollover_mae_mm": 5.598765432099007
+            },
+            "+3h": {
+              "n": 650,
+              "mae_mm": 6.910769230770308,
+              "rollover_n": 162,
+              "rollover_mae_mm": 7.629629629630972
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 663,
+              "mae_mm": 5.077677224737158,
+              "rollover_n": 167,
+              "rollover_mae_mm": 5.880239520959655
+            },
+            "+2h": {
+              "n": 655,
+              "mae_mm": 5.9137404580164326,
+              "rollover_n": 162,
+              "rollover_mae_mm": 6.0570987654323405
+            },
+            "+3h": {
+              "n": 650,
+              "mae_mm": 7.095576923077914,
+              "rollover_n": 162,
+              "rollover_mae_mm": 8.182098765433087
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 663,
+              "mae_mm": 5.073453996984518,
+              "rollover_n": 167,
+              "rollover_mae_mm": 5.863473053893787
+            },
+            "+2h": {
+              "n": 655,
+              "mae_mm": 5.906045801527883,
+              "rollover_n": 162,
+              "rollover_mae_mm": 6.025987654321229
+            },
+            "+3h": {
+              "n": 650,
+              "mae_mm": 7.0857123076932975,
+              "rollover_n": 162,
+              "rollover_mae_mm": 8.142518518519507
+            }
+          }
+        }
+      },
+      "Full Monsoon": {
+        "start_ist": "2026-06-15 00:00",
+        "end_ist": "2026-09-30 23:00",
+        "origins_with_rainfall": 1840,
+        "origins_with_wet_gate_rainfall": 6,
+        "metrics": {
+          "M01": {
+            "+1h": {
+              "n": 2352,
+              "mae_mm": 9.654761904762495,
+              "rollover_n": 661,
+              "rollover_mae_mm": 8.53252647503892
+            },
+            "+2h": {
+              "n": 2336,
+              "mae_mm": 11.937500000000375,
+              "rollover_n": 653,
+              "rollover_mae_mm": 8.784073506891344
+            },
+            "+3h": {
+              "n": 2326,
+              "mae_mm": 14.900257953568339,
+              "rollover_n": 651,
+              "rollover_mae_mm": 10.637480798771051
+            }
+          },
+          "CREST-M07": {
+            "+1h": {
+              "n": 2352,
+              "mae_mm": 9.199617346939403,
+              "rollover_n": 661,
+              "rollover_mae_mm": 10.075642965205335
+            },
+            "+2h": {
+              "n": 2336,
+              "mae_mm": 11.31849315068534,
+              "rollover_n": 653,
+              "rollover_mae_mm": 10.932235834609548
+            },
+            "+3h": {
+              "n": 2326,
+              "mae_mm": 14.022194754944005,
+              "rollover_n": 651,
+              "rollover_mae_mm": 12.895161290322429
+            }
+          },
+          "CREST-M08": {
+            "+1h": {
+              "n": 2352,
+              "mae_mm": 9.41422193877614,
+              "rollover_n": 661,
+              "rollover_mae_mm": 10.35128593040957
+            },
+            "+2h": {
+              "n": 2336,
+              "mae_mm": 11.648126070205848,
+              "rollover_n": 653,
+              "rollover_mae_mm": 11.5486370597244
+            },
+            "+3h": {
+              "n": 2326,
+              "mae_mm": 14.367348506018812,
+              "rollover_n": 651,
+              "rollover_mae_mm": 13.699157066052077
+            }
+          }
+        }
+      }
+    },
+    "basins": {
+      "Godavari": {
+        "M01": {
+          "+1h": {
+            "n": 6071,
+            "mae_mm": 11.929830340965449,
+            "rollover_n": 1513,
+            "rollover_mae_mm": 10.555849306015258
+          },
+          "+2h": {
+            "n": 6042,
+            "mae_mm": 16.787156570671943,
+            "rollover_n": 1470,
+            "rollover_mae_mm": 13.306802721088227
+          },
+          "+3h": {
+            "n": 6026,
+            "mae_mm": 21.3448390308664,
+            "rollover_n": 1466,
+            "rollover_mae_mm": 16.37926330150103
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 6071,
+            "mae_mm": 11.954949761159835,
+            "rollover_n": 1513,
+            "rollover_mae_mm": 13.339722405816975
+          },
+          "+2h": {
+            "n": 6042,
+            "mae_mm": 16.964788149619306,
+            "rollover_n": 1470,
+            "rollover_mae_mm": 17.170238095237945
+          },
+          "+3h": {
+            "n": 6026,
+            "mae_mm": 21.4039163624296,
+            "rollover_n": 1466,
+            "rollover_mae_mm": 20.474079126876035
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 6071,
+            "mae_mm": 12.225242958326701,
+            "rollover_n": 1513,
+            "rollover_mae_mm": 13.798050231329203
+          },
+          "+2h": {
+            "n": 6042,
+            "mae_mm": 17.420443561734565,
+            "rollover_n": 1470,
+            "rollover_mae_mm": 18.225324829931825
+          },
+          "+3h": {
+            "n": 6026,
+            "mae_mm": 21.963382550614117,
+            "rollover_n": 1466,
+            "rollover_mae_mm": 22.00540441678044
+          }
+        }
+      },
+      "Krishna": {
+        "M01": {
+          "+1h": {
+            "n": 35617,
+            "mae_mm": 11.259510907712606,
+            "rollover_n": 2482,
+            "rollover_mae_mm": 7.288477034649626
+          },
+          "+2h": {
+            "n": 35464,
+            "mae_mm": 21.034288292352876,
+            "rollover_n": 2315,
+            "rollover_mae_mm": 13.144708423325671
+          },
+          "+3h": {
+            "n": 35305,
+            "mae_mm": 30.452627106642087,
+            "rollover_n": 2289,
+            "rollover_mae_mm": 18.74617737003057
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 35617,
+            "mae_mm": 9.529017042423767,
+            "rollover_n": 2482,
+            "rollover_mae_mm": 10.126913779210463
+          },
+          "+2h": {
+            "n": 35464,
+            "mae_mm": 18.50291845251534,
+            "rollover_n": 2315,
+            "rollover_mae_mm": 16.05615550755914
+          },
+          "+3h": {
+            "n": 35305,
+            "mae_mm": 27.54967426710094,
+            "rollover_n": 2289,
+            "rollover_mae_mm": 21.738204456094387
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 35617,
+            "mae_mm": 9.565025128450028,
+            "rollover_n": 2482,
+            "rollover_mae_mm": 10.25423045930716
+          },
+          "+2h": {
+            "n": 35464,
+            "mae_mm": 18.4682452628018,
+            "rollover_n": 2315,
+            "rollover_mae_mm": 16.303412526997608
+          },
+          "+3h": {
+            "n": 35305,
+            "mae_mm": 27.43914413680773,
+            "rollover_n": 2289,
+            "rollover_mae_mm": 22.44149628658802
+          }
+        }
+      },
+      "Tapi": {
+        "M01": {
+          "+1h": {
+            "n": 35439,
+            "mae_mm": 7.2838398374672995,
+            "rollover_n": 8741,
+            "rollover_mae_mm": 7.0351218396065205
+          },
+          "+2h": {
+            "n": 35336,
+            "mae_mm": 23.825701833823867,
+            "rollover_n": 8575,
+            "rollover_mae_mm": 9.496676384839581
+          },
+          "+3h": {
+            "n": 35276,
+            "mae_mm": 52.921533053634306,
+            "rollover_n": 8548,
+            "rollover_mae_mm": 10.912962096397044
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 35439,
+            "mae_mm": 7.4950478286634565,
+            "rollover_n": 8741,
+            "rollover_mae_mm": 8.667944171147534
+          },
+          "+2h": {
+            "n": 35336,
+            "mae_mm": 24.285155365632793,
+            "rollover_n": 8575,
+            "rollover_mae_mm": 11.906793002915402
+          },
+          "+3h": {
+            "n": 35276,
+            "mae_mm": 53.533004025399805,
+            "rollover_n": 8548,
+            "rollover_mae_mm": 13.686242395882312
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 35439,
+            "mae_mm": 7.2838398374672995,
+            "rollover_n": 8741,
+            "rollover_mae_mm": 7.0351218396065205
+          },
+          "+2h": {
+            "n": 35336,
+            "mae_mm": 23.825701833823867,
+            "rollover_n": 8575,
+            "rollover_mae_mm": 9.496676384839581
+          },
+          "+3h": {
+            "n": 35276,
+            "mae_mm": 52.921533053634306,
+            "rollover_n": 8548,
+            "rollover_mae_mm": 10.912962096397044
+          }
+        }
+      },
+      "Wainganga": {
+        "M01": {
+          "+1h": {
+            "n": 43509,
+            "mae_mm": 111.39378059711788,
+            "rollover_n": 8495,
+            "rollover_mae_mm": 131.452030606239
+          },
+          "+2h": {
+            "n": 43197,
+            "mae_mm": 137.00162048290392,
+            "rollover_n": 8269,
+            "rollover_mae_mm": 107.27113314790198
+          },
+          "+3h": {
+            "n": 42999,
+            "mae_mm": 162.36691550966304,
+            "rollover_n": 8234,
+            "rollover_mae_mm": 134.37636628613083
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 43509,
+            "mae_mm": 129.93843802431684,
+            "rollover_n": 8495,
+            "rollover_mae_mm": 220.25055915244263
+          },
+          "+2h": {
+            "n": 43197,
+            "mae_mm": 163.74368590411373,
+            "rollover_n": 8269,
+            "rollover_mae_mm": 226.62849195791534
+          },
+          "+3h": {
+            "n": 42999,
+            "mae_mm": 196.94968778343687,
+            "rollover_n": 8234,
+            "rollover_mae_mm": 283.83029208161304
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 43509,
+            "mae_mm": 117.1877990760533,
+            "rollover_n": 8495,
+            "rollover_mae_mm": 150.11019423190115
+          },
+          "+2h": {
+            "n": 43197,
+            "mae_mm": 147.33184318355444,
+            "rollover_n": 8269,
+            "rollover_mae_mm": 138.03378491957932
+          },
+          "+3h": {
+            "n": 42999,
+            "mae_mm": 175.623114116026,
+            "rollover_n": 8234,
+            "rollover_mae_mm": 172.87583729050294
+          }
+        }
+      }
+    },
+    "pooled": {
+      "M01": {
+        "+1h": {
+          "n": 120636,
+          "mae_mm": 46.240094167578555,
+          "rollover_n": 21231,
+          "rollover_mae_mm": 57.09764024304095
+        },
+        "+2h": {
+          "n": 120039,
+          "mae_mm": 63.37400344887914,
+          "rollover_n": 20629,
+          "rollover_mae_mm": 49.36981918658197
+        },
+        "+3h": {
+          "n": 119606,
+          "mae_mm": 84.04452117786738,
+          "rollover_n": 20537,
+          "rollover_mae_mm": 61.6770219603644
+        }
+      },
+      "CREST-M07": {
+        "+1h": {
+          "n": 120636,
+          "mae_mm": 52.48086806591743,
+          "rollover_n": 21231,
+          "rollover_mae_mm": 93.83038952475165
+        },
+        "+2h": {
+          "n": 120039,
+          "mae_mm": 72.39368038720754,
+          "rollover_n": 20629,
+          "rollover_mae_mm": 98.81729603955598
+        },
+        "+3h": {
+          "n": 119606,
+          "mae_mm": 95.80364801933018,
+          "rollover_n": 20537,
+          "rollover_mae_mm": 123.37840848225176
+        }
+      },
+      "CREST-M08": {
+        "+1h": {
+          "n": 120636,
+          "mae_mm": 47.84436569514914,
+          "rollover_n": 21231,
+          "rollover_mae_mm": 65.14095190994313
+        },
+        "+2h": {
+          "n": 120039,
+          "mae_mm": 66.36518798057301,
+          "rollover_n": 20629,
+          "rollover_mae_mm": 62.40578772601677
+        },
+        "+3h": {
+          "n": 119606,
+          "mae_mm": 87.9518469882364,
+          "rollover_n": 20537,
+          "rollover_mae_mm": 77.9262868055219
+        }
+      }
+    }
+  },
+  "poster": {
+    "Phase_A_July_Event": {
+      "n_samples": 30,
+      "training_protocol": "Pre-Event Training (Target < July 30 00:00 IST)",
+      "horizons": {
+        "+1h": {
+          "train_samples": 944,
+          "test_samples": 30,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.029,
+              "rmse_m": 0.0342,
+              "r2": 0.9838,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 30
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0531,
+              "rmse_m": 0.0643,
+              "r2": 0.9427,
+              "diff_vs_pers_m": 0.0241,
+              "imp_vs_pers_pct": -83.0,
+              "n_samples": 30
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0306,
+              "rmse_m": 0.0361,
+              "r2": 0.982,
+              "diff_vs_pers_m": 0.0016,
+              "imp_vs_pers_pct": -5.39,
+              "n_samples": 30
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0274,
+              "rmse_m": 0.0322,
+              "r2": 0.9856,
+              "diff_vs_pers_m": -0.0016,
+              "imp_vs_pers_pct": 5.36,
+              "n_samples": 30
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0355,
+              "rmse_m": 0.0425,
+              "r2": 0.975,
+              "diff_vs_pers_m": 0.0065,
+              "imp_vs_pers_pct": -22.43,
+              "n_samples": 30
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0437,
+              "rmse_m": 0.0526,
+              "r2": 0.9617,
+              "diff_vs_pers_m": 0.0147,
+              "imp_vs_pers_pct": -50.71,
+              "n_samples": 30
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0295,
+              "rmse_m": 0.0348,
+              "r2": 0.9832,
+              "diff_vs_pers_m": 0.0005,
+              "imp_vs_pers_pct": -1.85,
+              "n_samples": 30
+            }
+          }
+        },
+        "+2h": {
+          "train_samples": 939,
+          "test_samples": 30,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0543,
+              "rmse_m": 0.0649,
+              "r2": 0.9459,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 30
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.08,
+              "rmse_m": 0.0965,
+              "r2": 0.8804,
+              "diff_vs_pers_m": 0.0256,
+              "imp_vs_pers_pct": -47.16,
+              "n_samples": 30
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0568,
+              "rmse_m": 0.0675,
+              "r2": 0.9415,
+              "diff_vs_pers_m": 0.0024,
+              "imp_vs_pers_pct": -4.45,
+              "n_samples": 30
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0506,
+              "rmse_m": 0.0612,
+              "r2": 0.9518,
+              "diff_vs_pers_m": -0.0038,
+              "imp_vs_pers_pct": 6.95,
+              "n_samples": 30
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0645,
+              "rmse_m": 0.0772,
+              "r2": 0.9235,
+              "diff_vs_pers_m": 0.0102,
+              "imp_vs_pers_pct": -18.73,
+              "n_samples": 30
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0657,
+              "rmse_m": 0.0787,
+              "r2": 0.9205,
+              "diff_vs_pers_m": 0.0113,
+              "imp_vs_pers_pct": -20.85,
+              "n_samples": 30
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0558,
+              "rmse_m": 0.0664,
+              "r2": 0.9434,
+              "diff_vs_pers_m": 0.0015,
+              "imp_vs_pers_pct": -2.71,
+              "n_samples": 30
+            }
+          }
+        },
+        "+3h": {
+          "train_samples": 937,
+          "test_samples": 30,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0806,
+              "rmse_m": 0.0962,
+              "r2": 0.8886,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 30
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.1075,
+              "rmse_m": 0.1284,
+              "r2": 0.8015,
+              "diff_vs_pers_m": 0.0268,
+              "imp_vs_pers_pct": -33.29,
+              "n_samples": 30
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.084,
+              "rmse_m": 0.0995,
+              "r2": 0.8808,
+              "diff_vs_pers_m": 0.0034,
+              "imp_vs_pers_pct": -4.21,
+              "n_samples": 30
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0759,
+              "rmse_m": 0.0913,
+              "r2": 0.8995,
+              "diff_vs_pers_m": -0.0047,
+              "imp_vs_pers_pct": 5.89,
+              "n_samples": 30
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0863,
+              "rmse_m": 0.103,
+              "r2": 0.8723,
+              "diff_vs_pers_m": 0.0056,
+              "imp_vs_pers_pct": -6.98,
+              "n_samples": 30
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0927,
+              "rmse_m": 0.1107,
+              "r2": 0.8524,
+              "diff_vs_pers_m": 0.0121,
+              "imp_vs_pers_pct": -14.97,
+              "n_samples": 30
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0827,
+              "rmse_m": 0.0981,
+              "r2": 0.8841,
+              "diff_vs_pers_m": 0.002,
+              "imp_vs_pers_pct": -2.52,
+              "n_samples": 30
+            }
+          }
+        }
+      }
+    },
+    "September_Sync_Holdout": {
+      "n_samples": 305,
+      "training_protocol": "Pre-Event Training (Target < July 30 00:00 IST)",
+      "horizons": {
+        "+1h": {
+          "train_samples": 944,
+          "test_samples": 305,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0055,
+              "rmse_m": 0.0085,
+              "r2": 0.9861,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 305
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.042,
+              "rmse_m": 0.0427,
+              "r2": 0.6504,
+              "diff_vs_pers_m": 0.0364,
+              "imp_vs_pers_pct": -657.44,
+              "n_samples": 305
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0056,
+              "rmse_m": 0.0084,
+              "r2": 0.9864,
+              "diff_vs_pers_m": 0.0001,
+              "imp_vs_pers_pct": -1.65,
+              "n_samples": 305
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0058,
+              "rmse_m": 0.0085,
+              "r2": 0.9862,
+              "diff_vs_pers_m": 0.0002,
+              "imp_vs_pers_pct": -4.36,
+              "n_samples": 305
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0072,
+              "rmse_m": 0.009,
+              "r2": 0.9844,
+              "diff_vs_pers_m": 0.0016,
+              "imp_vs_pers_pct": -29.18,
+              "n_samples": 305
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0167,
+              "rmse_m": 0.0219,
+              "r2": 0.9082,
+              "diff_vs_pers_m": 0.0112,
+              "imp_vs_pers_pct": -202.24,
+              "n_samples": 305
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0056,
+              "rmse_m": 0.0082,
+              "r2": 0.987,
+              "diff_vs_pers_m": 0.0001,
+              "imp_vs_pers_pct": -1.17,
+              "n_samples": 305
+            }
+          }
+        },
+        "+2h": {
+          "train_samples": 939,
+          "test_samples": 305,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0066,
+              "rmse_m": 0.01,
+              "r2": 0.9807,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 305
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0501,
+              "rmse_m": 0.0509,
+              "r2": 0.5017,
+              "diff_vs_pers_m": 0.0435,
+              "imp_vs_pers_pct": -655.03,
+              "n_samples": 305
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0066,
+              "rmse_m": 0.0098,
+              "r2": 0.9815,
+              "diff_vs_pers_m": -0.0,
+              "imp_vs_pers_pct": 0.51,
+              "n_samples": 305
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0069,
+              "rmse_m": 0.01,
+              "r2": 0.981,
+              "diff_vs_pers_m": 0.0003,
+              "imp_vs_pers_pct": -4.04,
+              "n_samples": 305
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0086,
+              "rmse_m": 0.0108,
+              "r2": 0.9775,
+              "diff_vs_pers_m": 0.002,
+              "imp_vs_pers_pct": -30.1,
+              "n_samples": 305
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0152,
+              "rmse_m": 0.0193,
+              "r2": 0.9285,
+              "diff_vs_pers_m": 0.0085,
+              "imp_vs_pers_pct": -128.82,
+              "n_samples": 305
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0065,
+              "rmse_m": 0.0095,
+              "r2": 0.9827,
+              "diff_vs_pers_m": -0.0002,
+              "imp_vs_pers_pct": 2.4,
+              "n_samples": 305
+            }
+          }
+        },
+        "+3h": {
+          "train_samples": 937,
+          "test_samples": 305,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0078,
+              "rmse_m": 0.0112,
+              "r2": 0.9757,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 305
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0586,
+              "rmse_m": 0.0594,
+              "r2": 0.3196,
+              "diff_vs_pers_m": 0.0507,
+              "imp_vs_pers_pct": -649.76,
+              "n_samples": 305
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0076,
+              "rmse_m": 0.0108,
+              "r2": 0.9773,
+              "diff_vs_pers_m": -0.0002,
+              "imp_vs_pers_pct": 2.67,
+              "n_samples": 305
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0082,
+              "rmse_m": 0.0111,
+              "r2": 0.976,
+              "diff_vs_pers_m": 0.0003,
+              "imp_vs_pers_pct": -4.4,
+              "n_samples": 305
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0115,
+              "rmse_m": 0.014,
+              "r2": 0.962,
+              "diff_vs_pers_m": 0.0037,
+              "imp_vs_pers_pct": -47.57,
+              "n_samples": 305
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0157,
+              "rmse_m": 0.0196,
+              "r2": 0.926,
+              "diff_vs_pers_m": 0.0079,
+              "imp_vs_pers_pct": -101.66,
+              "n_samples": 305
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0075,
+              "rmse_m": 0.0105,
+              "r2": 0.9786,
+              "diff_vs_pers_m": -0.0003,
+              "imp_vs_pers_pct": 4.13,
+              "n_samples": 305
+            }
+          }
+        }
+      }
+    },
+    "September_Full_Test": {
+      "n_samples": 617,
+      "training_protocol": "Standard Train Split (June 15 - Aug 10 IST)",
+      "horizons": {
+        "+1h": {
+          "train_samples": 1102,
+          "test_samples": 617,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0048,
+              "rmse_m": 0.0074,
+              "r2": 0.9981,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 617
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0049,
+              "rmse_m": 0.0071,
+              "r2": 0.9982,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": -0.33,
+              "n_samples": 617
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0049,
+              "rmse_m": 0.0074,
+              "r2": 0.9981,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": -0.57,
+              "n_samples": 617
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0053,
+              "rmse_m": 0.0075,
+              "r2": 0.998,
+              "diff_vs_pers_m": 0.0004,
+              "imp_vs_pers_pct": -8.8,
+              "n_samples": 617
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0058,
+              "rmse_m": 0.0075,
+              "r2": 0.998,
+              "diff_vs_pers_m": 0.001,
+              "imp_vs_pers_pct": -20.22,
+              "n_samples": 617
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0108,
+              "rmse_m": 0.0159,
+              "r2": 0.991,
+              "diff_vs_pers_m": 0.006,
+              "imp_vs_pers_pct": -123.48,
+              "n_samples": 617
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0049,
+              "rmse_m": 0.0071,
+              "r2": 0.9982,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": -0.48,
+              "n_samples": 617
+            }
+          }
+        },
+        "+2h": {
+          "train_samples": 1097,
+          "test_samples": 617,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0057,
+              "rmse_m": 0.0086,
+              "r2": 0.9973,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 617
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0059,
+              "rmse_m": 0.0085,
+              "r2": 0.9974,
+              "diff_vs_pers_m": 0.0002,
+              "imp_vs_pers_pct": -3.28,
+              "n_samples": 617
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0058,
+              "rmse_m": 0.0087,
+              "r2": 0.9973,
+              "diff_vs_pers_m": 0.0001,
+              "imp_vs_pers_pct": -2.07,
+              "n_samples": 617
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0065,
+              "rmse_m": 0.0089,
+              "r2": 0.9972,
+              "diff_vs_pers_m": 0.0008,
+              "imp_vs_pers_pct": -13.29,
+              "n_samples": 617
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0068,
+              "rmse_m": 0.009,
+              "r2": 0.9971,
+              "diff_vs_pers_m": 0.0011,
+              "imp_vs_pers_pct": -19.81,
+              "n_samples": 617
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.011,
+              "rmse_m": 0.0156,
+              "r2": 0.9914,
+              "diff_vs_pers_m": 0.0053,
+              "imp_vs_pers_pct": -92.22,
+              "n_samples": 617
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0056,
+              "rmse_m": 0.0081,
+              "r2": 0.9977,
+              "diff_vs_pers_m": -0.0001,
+              "imp_vs_pers_pct": 2.35,
+              "n_samples": 617
+            }
+          }
+        },
+        "+3h": {
+          "train_samples": 1095,
+          "test_samples": 617,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0069,
+              "rmse_m": 0.0098,
+              "r2": 0.9965,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 617
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0069,
+              "rmse_m": 0.0096,
+              "r2": 0.9967,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": -0.56,
+              "n_samples": 617
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0071,
+              "rmse_m": 0.0101,
+              "r2": 0.9964,
+              "diff_vs_pers_m": 0.0002,
+              "imp_vs_pers_pct": -3.21,
+              "n_samples": 617
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0079,
+              "rmse_m": 0.0103,
+              "r2": 0.9962,
+              "diff_vs_pers_m": 0.001,
+              "imp_vs_pers_pct": -14.87,
+              "n_samples": 617
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0091,
+              "rmse_m": 0.0114,
+              "r2": 0.9954,
+              "diff_vs_pers_m": 0.0022,
+              "imp_vs_pers_pct": -31.85,
+              "n_samples": 617
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0115,
+              "rmse_m": 0.0154,
+              "r2": 0.9916,
+              "diff_vs_pers_m": 0.0046,
+              "imp_vs_pers_pct": -66.72,
+              "n_samples": 617
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0064,
+              "rmse_m": 0.009,
+              "r2": 0.9971,
+              "diff_vs_pers_m": -0.0005,
+              "imp_vs_pers_pct": 6.97,
+              "n_samples": 617
+            }
+          }
+        }
+      }
+    },
+    "Full_Season_Monitored": {
+      "n_samples": 2100,
+      "training_protocol": "Standard Train Split (June 15 - Aug 10 IST)",
+      "horizons": {
+        "+1h": {
+          "train_samples": 1102,
+          "test_samples": 2100,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0071,
+              "rmse_m": 0.0105,
+              "r2": 1.0,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 2100
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0068,
+              "rmse_m": 0.0107,
+              "r2": 1.0,
+              "diff_vs_pers_m": -0.0002,
+              "imp_vs_pers_pct": 2.92,
+              "n_samples": 2100
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0071,
+              "rmse_m": 0.0105,
+              "r2": 1.0,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": -0.2,
+              "n_samples": 2100
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0072,
+              "rmse_m": 0.0101,
+              "r2": 1.0,
+              "diff_vs_pers_m": 0.0002,
+              "imp_vs_pers_pct": -2.13,
+              "n_samples": 2100
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0066,
+              "rmse_m": 0.0088,
+              "r2": 1.0,
+              "diff_vs_pers_m": -0.0004,
+              "imp_vs_pers_pct": 6.17,
+              "n_samples": 2100
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0079,
+              "rmse_m": 0.0113,
+              "r2": 1.0,
+              "diff_vs_pers_m": 0.0008,
+              "imp_vs_pers_pct": -11.97,
+              "n_samples": 2100
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.007,
+              "rmse_m": 0.0102,
+              "r2": 1.0,
+              "diff_vs_pers_m": -0.0001,
+              "imp_vs_pers_pct": 1.23,
+              "n_samples": 2100
+            }
+          }
+        },
+        "+2h": {
+          "train_samples": 1097,
+          "test_samples": 2100,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0083,
+              "rmse_m": 0.0133,
+              "r2": 1.0,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 2100
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0082,
+              "rmse_m": 0.0136,
+              "r2": 1.0,
+              "diff_vs_pers_m": -0.0001,
+              "imp_vs_pers_pct": 0.86,
+              "n_samples": 2100
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0083,
+              "rmse_m": 0.0131,
+              "r2": 1.0,
+              "diff_vs_pers_m": 0.0001,
+              "imp_vs_pers_pct": -0.69,
+              "n_samples": 2100
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0086,
+              "rmse_m": 0.0122,
+              "r2": 1.0,
+              "diff_vs_pers_m": 0.0003,
+              "imp_vs_pers_pct": -3.5,
+              "n_samples": 2100
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0076,
+              "rmse_m": 0.0102,
+              "r2": 1.0,
+              "diff_vs_pers_m": -0.0007,
+              "imp_vs_pers_pct": 8.7,
+              "n_samples": 2100
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0085,
+              "rmse_m": 0.0117,
+              "r2": 1.0,
+              "diff_vs_pers_m": 0.0002,
+              "imp_vs_pers_pct": -2.74,
+              "n_samples": 2100
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.008,
+              "rmse_m": 0.0124,
+              "r2": 1.0,
+              "diff_vs_pers_m": -0.0003,
+              "imp_vs_pers_pct": 3.83,
+              "n_samples": 2100
+            }
+          }
+        },
+        "+3h": {
+          "train_samples": 1095,
+          "test_samples": 2100,
+          "models": {
+            "A. Persistence Baseline": {
+              "mae_m": 0.0094,
+              "rmse_m": 0.0164,
+              "r2": 0.9999,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": 0.0,
+              "n_samples": 2100
+            },
+            "B. Stage-Only Ridge (Level)": {
+              "mae_m": 0.0094,
+              "rmse_m": 0.0165,
+              "r2": 0.9999,
+              "diff_vs_pers_m": 0.0,
+              "imp_vs_pers_pct": -0.49,
+              "n_samples": 2100
+            },
+            "C. Stage-Change Ridge (dH, Stage-Only)": {
+              "mae_m": 0.0095,
+              "rmse_m": 0.0159,
+              "r2": 0.9999,
+              "diff_vs_pers_m": 0.0001,
+              "imp_vs_pers_pct": -1.51,
+              "n_samples": 2100
+            },
+            "D. Model D: Stage-Change + Rainfall Ridge (dH)": {
+              "mae_m": 0.0099,
+              "rmse_m": 0.0143,
+              "r2": 0.9999,
+              "diff_vs_pers_m": 0.0005,
+              "imp_vs_pers_pct": -5.35,
+              "n_samples": 2100
+            },
+            "E. Random Forest Regressor (dH)": {
+              "mae_m": 0.0089,
+              "rmse_m": 0.0117,
+              "r2": 1.0,
+              "diff_vs_pers_m": -0.0005,
+              "imp_vs_pers_pct": 5.41,
+              "n_samples": 2100
+            },
+            "F. Gradient Boosting Regressor (dH)": {
+              "mae_m": 0.0091,
+              "rmse_m": 0.012,
+              "r2": 1.0,
+              "diff_vs_pers_m": -0.0003,
+              "imp_vs_pers_pct": 3.4,
+              "n_samples": 2100
+            },
+            "F. XGBoost Regressor (dH)": {
+              "mae_m": 0.0087,
+              "rmse_m": 0.0137,
+              "r2": 0.9999,
+              "diff_vs_pers_m": -0.0006,
+              "imp_vs_pers_pct": 6.76,
+              "n_samples": 2100
+            }
+          }
+        }
+      }
+    }
+  },
+  "stations": {
+    "Vishnupuri Barrage": {
+      "basin": "Godavari",
+      "regime": "ALLUVIAL",
+      "reach": "Barrage",
+      "thresholds_m_msl": {
+        "Warning": 353.0,
+        "Danger": 354.0,
+        "FRL": 355.0
+      },
+      "scenarios": {
+        "Tranquil Pool": {
+          "stage_m": 353.55,
+          "history_m": [
+            353.539,
+            353.54,
+            353.541,
+            353.542,
+            353.543,
+            353.544,
+            353.545,
+            353.546,
+            353.547,
+            353.548,
+            353.549,
+            353.55
+          ],
+          "dH_1h": 1,
+          "dH_3h": 3,
+          "d2H": 0,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "PERSISTENCE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              353.55,
+              353.55,
+              353.55
+            ],
+            "CREST-M07": [
+              353.55,
+              353.55,
+              353.55
+            ],
+            "CREST-M08": [
+              353.55,
+              353.55,
+              353.55
+            ]
+          }
+        },
+        "Rising Surge (+45 mm/h)": {
+          "stage_m": 353.85,
+          "history_m": [
+            353.743,
+            353.744,
+            353.745,
+            353.746,
+            353.747,
+            353.748,
+            353.749,
+            353.75,
+            353.751,
+            353.773,
+            353.805,
+            353.85
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              353.85,
+              353.85,
+              353.85
+            ],
+            "CREST-M07": [
+              353.8725,
+              353.88375,
+              353.889375
+            ],
+            "CREST-M08": [
+              353.87925,
+              353.8982625,
+              353.910620625
+            ]
+          }
+        },
+        "Peak Roll-Over (-12 mm/h\u00b2)": {
+          "stage_m": 354.3,
+          "history_m": [
+            354.18,
+            354.181,
+            354.182,
+            354.183,
+            354.184,
+            354.185,
+            354.186,
+            354.187,
+            354.188,
+            354.236,
+            354.274,
+            354.3
+          ],
+          "dH_1h": 26,
+          "dH_3h": 112,
+          "d2H": -12,
+          "precip_3h": null,
+          "gamma": 0.3,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              354.3,
+              354.3,
+              354.3
+            ],
+            "CREST-M07": [
+              354.313,
+              354.3195,
+              354.32275
+            ],
+            "CREST-M08": [
+              354.3078,
+              354.31014,
+              354.310842
+            ]
+          }
+        },
+        "Wet Catchment (P3h=28mm)": {
+          "stage_m": 353.675,
+          "history_m": [
+            353.654,
+            353.655,
+            353.656,
+            353.657,
+            353.658,
+            353.659,
+            353.66,
+            353.661,
+            353.662,
+            353.665,
+            353.669,
+            353.675
+          ],
+          "dH_1h": 6,
+          "dH_3h": 13,
+          "d2H": 2,
+          "precip_3h": 28,
+          "gamma": 0.5,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              353.675,
+              353.675,
+              353.675
+            ],
+            "CREST-M07": [
+              353.675,
+              353.675,
+              353.675
+            ],
+            "CREST-M08": [
+              353.678,
+              353.6795,
+              353.68025
+            ]
+          }
+        },
+        "Regulated Reservoir Lock": {
+          "stage_m": 353.97,
+          "history_m": [
+            353.863,
+            353.864,
+            353.865,
+            353.866,
+            353.867,
+            353.868,
+            353.869,
+            353.87,
+            353.871,
+            353.893,
+            353.925,
+            353.97
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              353.97,
+              353.97,
+              353.97
+            ],
+            "CREST-M07": [
+              353.9925,
+              354.00375,
+              354.009375
+            ],
+            "CREST-M08": [
+              353.99925,
+              354.0182625,
+              354.030620625
+            ]
+          }
+        },
+        "Stale Telemetry Fault (>3h)": {
+          "stage_m": 353.85,
+          "history_m": [
+            353.743,
+            353.744,
+            353.745,
+            353.746,
+            353.747,
+            353.748,
+            353.749,
+            353.75,
+            353.751,
+            353.773,
+            353.805,
+            353.85
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "STALE",
+          "telemetry_age_hours": 3.5,
+          "predictions_m": {
+            "M01": null,
+            "CREST-M07": null,
+            "CREST-M08": null
+          }
+        }
+      },
+      "telemetry_audit": {
+        "source": null,
+        "max_hourly_jump_m": null
+      }
+    },
+    "Shivade": {
+      "basin": "Krishna",
+      "regime": "ALLUVIAL",
+      "reach": "Alluvial mainstem",
+      "thresholds_m_msl": {},
+      "scenarios": {
+        "Tranquil Pool": {
+          "stage_m": 570.34,
+          "history_m": [
+            570.329,
+            570.33,
+            570.331,
+            570.332,
+            570.333,
+            570.334,
+            570.335,
+            570.336,
+            570.337,
+            570.338,
+            570.339,
+            570.34
+          ],
+          "dH_1h": 1,
+          "dH_3h": 3,
+          "d2H": 0,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "PERSISTENCE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              570.34,
+              570.34,
+              570.34
+            ],
+            "CREST-M07": [
+              570.34,
+              570.34,
+              570.34
+            ],
+            "CREST-M08": [
+              570.34,
+              570.34,
+              570.34
+            ]
+          }
+        },
+        "Rising Surge (+45 mm/h)": {
+          "stage_m": 570.64,
+          "history_m": [
+            570.533,
+            570.534,
+            570.535,
+            570.536,
+            570.537,
+            570.538,
+            570.539,
+            570.54,
+            570.541,
+            570.563,
+            570.595,
+            570.64
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              570.64,
+              570.64,
+              570.64
+            ],
+            "CREST-M07": [
+              570.6625,
+              570.67375,
+              570.679375
+            ],
+            "CREST-M08": [
+              570.66925,
+              570.6882625,
+              570.7006206249999
+            ]
+          }
+        },
+        "Peak Roll-Over (-12 mm/h\u00b2)": {
+          "stage_m": 571.09,
+          "history_m": [
+            570.97,
+            570.971,
+            570.972,
+            570.973,
+            570.974,
+            570.975,
+            570.976,
+            570.977,
+            570.978,
+            571.026,
+            571.064,
+            571.09
+          ],
+          "dH_1h": 26,
+          "dH_3h": 112,
+          "d2H": -12,
+          "precip_3h": null,
+          "gamma": 0.3,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              571.09,
+              571.09,
+              571.09
+            ],
+            "CREST-M07": [
+              571.103,
+              571.1095,
+              571.11275
+            ],
+            "CREST-M08": [
+              571.0978,
+              571.10014,
+              571.100842
+            ]
+          }
+        },
+        "Wet Catchment (P3h=28mm)": {
+          "stage_m": 570.465,
+          "history_m": [
+            570.444,
+            570.445,
+            570.446,
+            570.447,
+            570.448,
+            570.449,
+            570.45,
+            570.451,
+            570.452,
+            570.455,
+            570.459,
+            570.465
+          ],
+          "dH_1h": 6,
+          "dH_3h": 13,
+          "d2H": 2,
+          "precip_3h": 28,
+          "gamma": 0.5,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              570.465,
+              570.465,
+              570.465
+            ],
+            "CREST-M07": [
+              570.465,
+              570.465,
+              570.465
+            ],
+            "CREST-M08": [
+              570.468,
+              570.4695,
+              570.47025
+            ]
+          }
+        },
+        "Regulated Reservoir Lock": {
+          "stage_m": 570.76,
+          "history_m": [
+            570.653,
+            570.654,
+            570.655,
+            570.656,
+            570.657,
+            570.658,
+            570.659,
+            570.66,
+            570.661,
+            570.683,
+            570.715,
+            570.76
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              570.76,
+              570.76,
+              570.76
+            ],
+            "CREST-M07": [
+              570.7825,
+              570.79375,
+              570.799375
+            ],
+            "CREST-M08": [
+              570.78925,
+              570.8082625,
+              570.820620625
+            ]
+          }
+        },
+        "Stale Telemetry Fault (>3h)": {
+          "stage_m": 570.64,
+          "history_m": [
+            570.533,
+            570.534,
+            570.535,
+            570.536,
+            570.537,
+            570.538,
+            570.539,
+            570.54,
+            570.541,
+            570.563,
+            570.595,
+            570.64
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "STALE",
+          "telemetry_age_hours": 3.5,
+          "predictions_m": {
+            "M01": null,
+            "CREST-M07": null,
+            "CREST-M08": null
+          }
+        }
+      },
+      "telemetry_audit": {
+        "source": "data/telemetry/shivade.csv",
+        "max_hourly_jump_m": 0.56,
+        "latest_stage_m": 570.89
+      }
+    },
+    "Shigaon": {
+      "basin": "Krishna",
+      "regime": "ALLUVIAL",
+      "reach": "Alluvial mainstem",
+      "thresholds_m_msl": {},
+      "scenarios": {
+        "Tranquil Pool": {
+          "stage_m": 535.88,
+          "history_m": [
+            535.869,
+            535.87,
+            535.871,
+            535.872,
+            535.873,
+            535.874,
+            535.875,
+            535.876,
+            535.877,
+            535.878,
+            535.879,
+            535.88
+          ],
+          "dH_1h": 1,
+          "dH_3h": 3,
+          "d2H": 0,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "PERSISTENCE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              535.88,
+              535.88,
+              535.88
+            ],
+            "CREST-M07": [
+              535.88,
+              535.88,
+              535.88
+            ],
+            "CREST-M08": [
+              535.88,
+              535.88,
+              535.88
+            ]
+          }
+        },
+        "Rising Surge (+45 mm/h)": {
+          "stage_m": 536.18,
+          "history_m": [
+            536.073,
+            536.074,
+            536.075,
+            536.076,
+            536.077,
+            536.078,
+            536.079,
+            536.08,
+            536.081,
+            536.103,
+            536.135,
+            536.18
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              536.18,
+              536.18,
+              536.18
+            ],
+            "CREST-M07": [
+              536.2025,
+              536.21375,
+              536.219375
+            ],
+            "CREST-M08": [
+              536.20925,
+              536.2282624999999,
+              536.240620625
+            ]
+          }
+        },
+        "Peak Roll-Over (-12 mm/h\u00b2)": {
+          "stage_m": 536.63,
+          "history_m": [
+            536.51,
+            536.511,
+            536.512,
+            536.513,
+            536.514,
+            536.515,
+            536.516,
+            536.517,
+            536.518,
+            536.566,
+            536.604,
+            536.63
+          ],
+          "dH_1h": 26,
+          "dH_3h": 112,
+          "d2H": -12,
+          "precip_3h": null,
+          "gamma": 0.3,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              536.63,
+              536.63,
+              536.63
+            ],
+            "CREST-M07": [
+              536.643,
+              536.6495,
+              536.65275
+            ],
+            "CREST-M08": [
+              536.6378000000001,
+              536.64014,
+              536.6408419999999
+            ]
+          }
+        },
+        "Wet Catchment (P3h=28mm)": {
+          "stage_m": 536.005,
+          "history_m": [
+            535.984,
+            535.985,
+            535.986,
+            535.987,
+            535.988,
+            535.989,
+            535.99,
+            535.991,
+            535.992,
+            535.995,
+            535.999,
+            536.005
+          ],
+          "dH_1h": 6,
+          "dH_3h": 13,
+          "d2H": 2,
+          "precip_3h": 28,
+          "gamma": 0.5,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              536.005,
+              536.005,
+              536.005
+            ],
+            "CREST-M07": [
+              536.005,
+              536.005,
+              536.005
+            ],
+            "CREST-M08": [
+              536.008,
+              536.0095,
+              536.01025
+            ]
+          }
+        },
+        "Regulated Reservoir Lock": {
+          "stage_m": 536.3,
+          "history_m": [
+            536.193,
+            536.194,
+            536.195,
+            536.196,
+            536.197,
+            536.198,
+            536.199,
+            536.2,
+            536.201,
+            536.223,
+            536.255,
+            536.3
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              536.3,
+              536.3,
+              536.3
+            ],
+            "CREST-M07": [
+              536.3225,
+              536.33375,
+              536.339375
+            ],
+            "CREST-M08": [
+              536.32925,
+              536.3482624999999,
+              536.360620625
+            ]
+          }
+        },
+        "Stale Telemetry Fault (>3h)": {
+          "stage_m": 536.18,
+          "history_m": [
+            536.073,
+            536.074,
+            536.075,
+            536.076,
+            536.077,
+            536.078,
+            536.079,
+            536.08,
+            536.081,
+            536.103,
+            536.135,
+            536.18
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "STALE",
+          "telemetry_age_hours": 3.5,
+          "predictions_m": {
+            "M01": null,
+            "CREST-M07": null,
+            "CREST-M08": null
+          }
+        }
+      },
+      "telemetry_audit": {
+        "source": "data/telemetry/shigaon.csv",
+        "max_hourly_jump_m": 3.2,
+        "latest_stage_m": 536.43
+      }
+    },
+    "Ankali Bridge": {
+      "basin": "Krishna",
+      "regime": "ALLUVIAL",
+      "reach": "Alluvial mainstem",
+      "thresholds_m_msl": {},
+      "scenarios": {
+        "Tranquil Pool": {
+          "stage_m": 527.21,
+          "history_m": [
+            527.199,
+            527.2,
+            527.201,
+            527.202,
+            527.203,
+            527.204,
+            527.205,
+            527.206,
+            527.207,
+            527.208,
+            527.209,
+            527.21
+          ],
+          "dH_1h": 1,
+          "dH_3h": 3,
+          "d2H": 0,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "PERSISTENCE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              527.21,
+              527.21,
+              527.21
+            ],
+            "CREST-M07": [
+              527.21,
+              527.21,
+              527.21
+            ],
+            "CREST-M08": [
+              527.21,
+              527.21,
+              527.21
+            ]
+          }
+        },
+        "Rising Surge (+45 mm/h)": {
+          "stage_m": 527.51,
+          "history_m": [
+            527.403,
+            527.404,
+            527.405,
+            527.406,
+            527.407,
+            527.408,
+            527.409,
+            527.41,
+            527.411,
+            527.433,
+            527.465,
+            527.51
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              527.51,
+              527.51,
+              527.51
+            ],
+            "CREST-M07": [
+              527.5325,
+              527.54375,
+              527.549375
+            ],
+            "CREST-M08": [
+              527.53925,
+              527.5582625,
+              527.570620625
+            ]
+          }
+        },
+        "Peak Roll-Over (-12 mm/h\u00b2)": {
+          "stage_m": 527.96,
+          "history_m": [
+            527.84,
+            527.841,
+            527.842,
+            527.843,
+            527.844,
+            527.845,
+            527.846,
+            527.847,
+            527.848,
+            527.896,
+            527.934,
+            527.96
+          ],
+          "dH_1h": 26,
+          "dH_3h": 112,
+          "d2H": -12,
+          "precip_3h": null,
+          "gamma": 0.3,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              527.96,
+              527.96,
+              527.96
+            ],
+            "CREST-M07": [
+              527.973,
+              527.9795,
+              527.98275
+            ],
+            "CREST-M08": [
+              527.9678,
+              527.97014,
+              527.970842
+            ]
+          }
+        },
+        "Wet Catchment (P3h=28mm)": {
+          "stage_m": 527.335,
+          "history_m": [
+            527.314,
+            527.315,
+            527.316,
+            527.317,
+            527.318,
+            527.319,
+            527.32,
+            527.321,
+            527.322,
+            527.325,
+            527.329,
+            527.335
+          ],
+          "dH_1h": 6,
+          "dH_3h": 13,
+          "d2H": 2,
+          "precip_3h": 28,
+          "gamma": 0.5,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              527.335,
+              527.335,
+              527.335
+            ],
+            "CREST-M07": [
+              527.335,
+              527.335,
+              527.335
+            ],
+            "CREST-M08": [
+              527.338,
+              527.3395,
+              527.34025
+            ]
+          }
+        },
+        "Regulated Reservoir Lock": {
+          "stage_m": 527.63,
+          "history_m": [
+            527.523,
+            527.524,
+            527.525,
+            527.526,
+            527.527,
+            527.528,
+            527.529,
+            527.53,
+            527.531,
+            527.553,
+            527.585,
+            527.63
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              527.63,
+              527.63,
+              527.63
+            ],
+            "CREST-M07": [
+              527.6525,
+              527.66375,
+              527.669375
+            ],
+            "CREST-M08": [
+              527.65925,
+              527.6782625,
+              527.690620625
+            ]
+          }
+        },
+        "Stale Telemetry Fault (>3h)": {
+          "stage_m": 527.51,
+          "history_m": [
+            527.403,
+            527.404,
+            527.405,
+            527.406,
+            527.407,
+            527.408,
+            527.409,
+            527.41,
+            527.411,
+            527.433,
+            527.465,
+            527.51
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "STALE",
+          "telemetry_age_hours": 3.5,
+          "predictions_m": {
+            "M01": null,
+            "CREST-M07": null,
+            "CREST-M08": null
+          }
+        }
+      },
+      "telemetry_audit": {
+        "source": "data/telemetry/ankali_bridge.csv",
+        "max_hourly_jump_m": 2.1,
+        "latest_stage_m": 527.76
+      }
+    },
+    "Suki Dam": {
+      "basin": "Tapi",
+      "regime": "RESERVOIR",
+      "reach": "Regulated reservoir",
+      "thresholds_m_msl": {
+        "FRL": 372.0
+      },
+      "scenarios": {
+        "Tranquil Pool": {
+          "stage_m": 371.45,
+          "history_m": [
+            371.439,
+            371.44,
+            371.441,
+            371.442,
+            371.443,
+            371.444,
+            371.445,
+            371.446,
+            371.447,
+            371.448,
+            371.449,
+            371.45
+          ],
+          "dH_1h": 1,
+          "dH_3h": 3,
+          "d2H": 0,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              371.45,
+              371.45,
+              371.45
+            ],
+            "CREST-M07": [
+              371.45,
+              371.45,
+              371.45
+            ],
+            "CREST-M08": [
+              371.45,
+              371.45,
+              371.45
+            ]
+          }
+        },
+        "Rising Surge (+45 mm/h)": {
+          "stage_m": 371.75,
+          "history_m": [
+            371.643,
+            371.644,
+            371.645,
+            371.646,
+            371.647,
+            371.648,
+            371.649,
+            371.65,
+            371.651,
+            371.673,
+            371.705,
+            371.75
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              371.75,
+              371.75,
+              371.75
+            ],
+            "CREST-M07": [
+              371.7725,
+              371.78375,
+              371.789375
+            ],
+            "CREST-M08": [
+              371.75,
+              371.75,
+              371.75
+            ]
+          }
+        },
+        "Peak Roll-Over (-12 mm/h\u00b2)": {
+          "stage_m": 372.2,
+          "history_m": [
+            372.08,
+            372.081,
+            372.082,
+            372.083,
+            372.084,
+            372.085,
+            372.086,
+            372.087,
+            372.088,
+            372.136,
+            372.174,
+            372.2
+          ],
+          "dH_1h": 26,
+          "dH_3h": 112,
+          "d2H": -12,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              372.2,
+              372.2,
+              372.2
+            ],
+            "CREST-M07": [
+              372.213,
+              372.2195,
+              372.22275
+            ],
+            "CREST-M08": [
+              372.2,
+              372.2,
+              372.2
+            ]
+          }
+        },
+        "Wet Catchment (P3h=28mm)": {
+          "stage_m": 371.575,
+          "history_m": [
+            371.554,
+            371.555,
+            371.556,
+            371.557,
+            371.558,
+            371.559,
+            371.56,
+            371.561,
+            371.562,
+            371.565,
+            371.569,
+            371.575
+          ],
+          "dH_1h": 6,
+          "dH_3h": 13,
+          "d2H": 2,
+          "precip_3h": 28,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              371.575,
+              371.575,
+              371.575
+            ],
+            "CREST-M07": [
+              371.575,
+              371.575,
+              371.575
+            ],
+            "CREST-M08": [
+              371.575,
+              371.575,
+              371.575
+            ]
+          }
+        },
+        "Regulated Reservoir Lock": {
+          "stage_m": 371.87,
+          "history_m": [
+            371.763,
+            371.764,
+            371.765,
+            371.766,
+            371.767,
+            371.768,
+            371.769,
+            371.77,
+            371.771,
+            371.793,
+            371.825,
+            371.87
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              371.87,
+              371.87,
+              371.87
+            ],
+            "CREST-M07": [
+              371.8925,
+              371.90375,
+              371.909375
+            ],
+            "CREST-M08": [
+              371.87,
+              371.87,
+              371.87
+            ]
+          }
+        },
+        "Stale Telemetry Fault (>3h)": {
+          "stage_m": 371.75,
+          "history_m": [
+            371.643,
+            371.644,
+            371.645,
+            371.646,
+            371.647,
+            371.648,
+            371.649,
+            371.65,
+            371.651,
+            371.673,
+            371.705,
+            371.75
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "STALE",
+          "telemetry_age_hours": 3.5,
+          "predictions_m": {
+            "M01": null,
+            "CREST-M07": null,
+            "CREST-M08": null
+          }
+        }
+      },
+      "telemetry_audit": {
+        "source": "data/telemetry/suki_dam.csv",
+        "max_hourly_jump_m": 6.926,
+        "latest_stage_m": 371.895
+      }
+    },
+    "Gosekhurd Dam": {
+      "basin": "Wainganga",
+      "regime": "RESERVOIR",
+      "reach": "Regulated reservoir",
+      "thresholds_m_msl": {},
+      "scenarios": {
+        "Tranquil Pool": {
+          "stage_m": 244.995,
+          "history_m": [
+            244.984,
+            244.985,
+            244.986,
+            244.987,
+            244.988,
+            244.989,
+            244.99,
+            244.991,
+            244.992,
+            244.993,
+            244.994,
+            244.995
+          ],
+          "dH_1h": 1,
+          "dH_3h": 3,
+          "d2H": 0,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              244.995,
+              244.995,
+              244.995
+            ],
+            "CREST-M07": [
+              244.995,
+              244.995,
+              244.995
+            ],
+            "CREST-M08": [
+              244.995,
+              244.995,
+              244.995
+            ]
+          }
+        },
+        "Rising Surge (+45 mm/h)": {
+          "stage_m": 245.295,
+          "history_m": [
+            245.188,
+            245.189,
+            245.19,
+            245.191,
+            245.192,
+            245.193,
+            245.194,
+            245.195,
+            245.196,
+            245.218,
+            245.25,
+            245.295
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              245.295,
+              245.295,
+              245.295
+            ],
+            "CREST-M07": [
+              245.3175,
+              245.32875,
+              245.334375
+            ],
+            "CREST-M08": [
+              245.295,
+              245.295,
+              245.295
+            ]
+          }
+        },
+        "Peak Roll-Over (-12 mm/h\u00b2)": {
+          "stage_m": 245.745,
+          "history_m": [
+            245.625,
+            245.626,
+            245.627,
+            245.628,
+            245.629,
+            245.63,
+            245.631,
+            245.632,
+            245.633,
+            245.681,
+            245.719,
+            245.745
+          ],
+          "dH_1h": 26,
+          "dH_3h": 112,
+          "d2H": -12,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              245.745,
+              245.745,
+              245.745
+            ],
+            "CREST-M07": [
+              245.758,
+              245.7645,
+              245.76775
+            ],
+            "CREST-M08": [
+              245.745,
+              245.745,
+              245.745
+            ]
+          }
+        },
+        "Wet Catchment (P3h=28mm)": {
+          "stage_m": 245.12,
+          "history_m": [
+            245.099,
+            245.1,
+            245.101,
+            245.102,
+            245.103,
+            245.104,
+            245.105,
+            245.106,
+            245.107,
+            245.11,
+            245.114,
+            245.12
+          ],
+          "dH_1h": 6,
+          "dH_3h": 13,
+          "d2H": 2,
+          "precip_3h": 28,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              245.12,
+              245.12,
+              245.12
+            ],
+            "CREST-M07": [
+              245.12,
+              245.12,
+              245.12
+            ],
+            "CREST-M08": [
+              245.12,
+              245.12,
+              245.12
+            ]
+          }
+        },
+        "Regulated Reservoir Lock": {
+          "stage_m": 245.415,
+          "history_m": [
+            245.308,
+            245.309,
+            245.31,
+            245.311,
+            245.312,
+            245.313,
+            245.314,
+            245.315,
+            245.316,
+            245.338,
+            245.37,
+            245.415
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "RESERVOIR_LOCK",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              245.415,
+              245.415,
+              245.415
+            ],
+            "CREST-M07": [
+              245.4375,
+              245.44875,
+              245.454375
+            ],
+            "CREST-M08": [
+              245.415,
+              245.415,
+              245.415
+            ]
+          }
+        },
+        "Stale Telemetry Fault (>3h)": {
+          "stage_m": 245.295,
+          "history_m": [
+            245.188,
+            245.189,
+            245.19,
+            245.191,
+            245.192,
+            245.193,
+            245.194,
+            245.195,
+            245.196,
+            245.218,
+            245.25,
+            245.295
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "STALE",
+          "telemetry_age_hours": 3.5,
+          "predictions_m": {
+            "M01": null,
+            "CREST-M07": null,
+            "CREST-M08": null
+          }
+        }
+      },
+      "telemetry_audit": {
+        "source": "data/telemetry/gosekhurd_dam.csv",
+        "max_hourly_jump_m": 152.847,
+        "latest_stage_m": 245.545
+      }
+    },
+    "Pauni Bridge": {
+      "basin": "Wainganga",
+      "regime": "ALLUVIAL",
+      "reach": "Alluvial mainstem",
+      "thresholds_m_msl": {},
+      "scenarios": {
+        "Tranquil Pool": {
+          "stage_m": 222.632,
+          "history_m": [
+            222.621,
+            222.622,
+            222.623,
+            222.624,
+            222.625,
+            222.626,
+            222.627,
+            222.628,
+            222.629,
+            222.63,
+            222.631,
+            222.632
+          ],
+          "dH_1h": 1,
+          "dH_3h": 3,
+          "d2H": 0,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "PERSISTENCE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              222.632,
+              222.632,
+              222.632
+            ],
+            "CREST-M07": [
+              222.632,
+              222.632,
+              222.632
+            ],
+            "CREST-M08": [
+              222.632,
+              222.632,
+              222.632
+            ]
+          }
+        },
+        "Rising Surge (+45 mm/h)": {
+          "stage_m": 222.932,
+          "history_m": [
+            222.825,
+            222.826,
+            222.827,
+            222.828,
+            222.829,
+            222.83,
+            222.831,
+            222.832,
+            222.833,
+            222.855,
+            222.887,
+            222.932
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              222.932,
+              222.932,
+              222.932
+            ],
+            "CREST-M07": [
+              222.9545,
+              222.96575,
+              222.971375
+            ],
+            "CREST-M08": [
+              222.96125,
+              222.9802625,
+              222.992620625
+            ]
+          }
+        },
+        "Peak Roll-Over (-12 mm/h\u00b2)": {
+          "stage_m": 223.382,
+          "history_m": [
+            223.262,
+            223.263,
+            223.264,
+            223.265,
+            223.266,
+            223.267,
+            223.268,
+            223.269,
+            223.27,
+            223.318,
+            223.356,
+            223.382
+          ],
+          "dH_1h": 26,
+          "dH_3h": 112,
+          "d2H": -12,
+          "precip_3h": null,
+          "gamma": 0.3,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              223.382,
+              223.382,
+              223.382
+            ],
+            "CREST-M07": [
+              223.395,
+              223.4015,
+              223.40475
+            ],
+            "CREST-M08": [
+              223.38979999999998,
+              223.39214,
+              223.392842
+            ]
+          }
+        },
+        "Wet Catchment (P3h=28mm)": {
+          "stage_m": 222.757,
+          "history_m": [
+            222.736,
+            222.737,
+            222.738,
+            222.739,
+            222.74,
+            222.741,
+            222.742,
+            222.743,
+            222.744,
+            222.747,
+            222.751,
+            222.757
+          ],
+          "dH_1h": 6,
+          "dH_3h": 13,
+          "d2H": 2,
+          "precip_3h": 28,
+          "gamma": 0.5,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              222.757,
+              222.757,
+              222.757
+            ],
+            "CREST-M07": [
+              222.757,
+              222.757,
+              222.757
+            ],
+            "CREST-M08": [
+              222.76,
+              222.7615,
+              222.76225
+            ]
+          }
+        },
+        "Regulated Reservoir Lock": {
+          "stage_m": 223.052,
+          "history_m": [
+            222.945,
+            222.946,
+            222.947,
+            222.948,
+            222.949,
+            222.95,
+            222.951,
+            222.952,
+            222.953,
+            222.975,
+            223.007,
+            223.052
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": 0.65,
+          "status": "SURGE",
+          "telemetry_age_hours": 0.5,
+          "predictions_m": {
+            "M01": [
+              223.052,
+              223.052,
+              223.052
+            ],
+            "CREST-M07": [
+              223.0745,
+              223.08575,
+              223.091375
+            ],
+            "CREST-M08": [
+              223.08125,
+              223.1002625,
+              223.112620625
+            ]
+          }
+        },
+        "Stale Telemetry Fault (>3h)": {
+          "stage_m": 222.932,
+          "history_m": [
+            222.825,
+            222.826,
+            222.827,
+            222.828,
+            222.829,
+            222.83,
+            222.831,
+            222.832,
+            222.833,
+            222.855,
+            222.887,
+            222.932
+          ],
+          "dH_1h": 45,
+          "dH_3h": 99,
+          "d2H": 13,
+          "precip_3h": null,
+          "gamma": null,
+          "status": "STALE",
+          "telemetry_age_hours": 3.5,
+          "predictions_m": {
+            "M01": null,
+            "CREST-M07": null,
+            "CREST-M08": null
+          }
+        }
+      },
+      "telemetry_audit": {
+        "source": "data/telemetry/pauni_bridge.csv",
+        "max_hourly_jump_m": 428.125,
+        "latest_stage_m": 223.182
+      }
+    }
+  },
+  "replay": {
+    "kind": "Synthetic demonstration",
+    "events": {
+      "Surge Onset": 8,
+      "Peak Crest": 24,
+      "Recession": 31
+    },
+    "frames": [
+      {
+        "stage_m": 353.401,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.401
+        ],
+        "dH_1h": 1,
+        "dH_3h": 1,
+        "d2H": 1,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.401,
+            353.401,
+            353.401
+          ],
+          "CREST-M07": [
+            353.401,
+            353.401,
+            353.401
+          ],
+          "CREST-M08": [
+            353.401,
+            353.401,
+            353.401
+          ]
+        },
+        "hour": 0,
+        "actual_m": [
+          353.402,
+          353.403,
+          353.404
+        ],
+        "residual_mm": {
+          "M01": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M07": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M08": [
+            -1.0,
+            -2.0,
+            -3.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.402,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.401,
+          353.402
+        ],
+        "dH_1h": 1,
+        "dH_3h": 2,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.402,
+            353.402,
+            353.402
+          ],
+          "CREST-M07": [
+            353.402,
+            353.402,
+            353.402
+          ],
+          "CREST-M08": [
+            353.402,
+            353.402,
+            353.402
+          ]
+        },
+        "hour": 1,
+        "actual_m": [
+          353.403,
+          353.404,
+          353.405
+        ],
+        "residual_mm": {
+          "M01": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M07": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M08": [
+            -1.0,
+            -2.0,
+            -3.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.403,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.401,
+          353.402,
+          353.403
+        ],
+        "dH_1h": 1,
+        "dH_3h": 3,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.403,
+            353.403,
+            353.403
+          ],
+          "CREST-M07": [
+            353.403,
+            353.403,
+            353.403
+          ],
+          "CREST-M08": [
+            353.403,
+            353.403,
+            353.403
+          ]
+        },
+        "hour": 2,
+        "actual_m": [
+          353.404,
+          353.405,
+          353.406
+        ],
+        "residual_mm": {
+          "M01": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M07": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M08": [
+            -1.0,
+            -2.0,
+            -3.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.404,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.401,
+          353.402,
+          353.403,
+          353.404
+        ],
+        "dH_1h": 1,
+        "dH_3h": 3,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.404,
+            353.404,
+            353.404
+          ],
+          "CREST-M07": [
+            353.404,
+            353.404,
+            353.404
+          ],
+          "CREST-M08": [
+            353.404,
+            353.404,
+            353.404
+          ]
+        },
+        "hour": 3,
+        "actual_m": [
+          353.405,
+          353.406,
+          353.407
+        ],
+        "residual_mm": {
+          "M01": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M07": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M08": [
+            -1.0,
+            -2.0,
+            -3.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.405,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.401,
+          353.402,
+          353.403,
+          353.404,
+          353.405
+        ],
+        "dH_1h": 1,
+        "dH_3h": 3,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.405,
+            353.405,
+            353.405
+          ],
+          "CREST-M07": [
+            353.405,
+            353.405,
+            353.405
+          ],
+          "CREST-M08": [
+            353.405,
+            353.405,
+            353.405
+          ]
+        },
+        "hour": 4,
+        "actual_m": [
+          353.406,
+          353.407,
+          353.408
+        ],
+        "residual_mm": {
+          "M01": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M07": [
+            -1.0,
+            -2.0,
+            -3.0
+          ],
+          "CREST-M08": [
+            -1.0,
+            -2.0,
+            -3.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.406,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.401,
+          353.402,
+          353.403,
+          353.404,
+          353.405,
+          353.406
+        ],
+        "dH_1h": 1,
+        "dH_3h": 3,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.406,
+            353.406,
+            353.406
+          ],
+          "CREST-M07": [
+            353.406,
+            353.406,
+            353.406
+          ],
+          "CREST-M08": [
+            353.406,
+            353.406,
+            353.406
+          ]
+        },
+        "hour": 5,
+        "actual_m": [
+          353.407,
+          353.408,
+          353.414
+        ],
+        "residual_mm": {
+          "M01": [
+            -1.0,
+            -2.0,
+            -8.0
+          ],
+          "CREST-M07": [
+            -1.0,
+            -2.0,
+            -8.0
+          ],
+          "CREST-M08": [
+            -1.0,
+            -2.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.407,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.401,
+          353.402,
+          353.403,
+          353.404,
+          353.405,
+          353.406,
+          353.407
+        ],
+        "dH_1h": 1,
+        "dH_3h": 3,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.407,
+            353.407,
+            353.407
+          ],
+          "CREST-M07": [
+            353.407,
+            353.407,
+            353.407
+          ],
+          "CREST-M08": [
+            353.407,
+            353.407,
+            353.407
+          ]
+        },
+        "hour": 6,
+        "actual_m": [
+          353.408,
+          353.414,
+          353.423
+        ],
+        "residual_mm": {
+          "M01": [
+            -1.0,
+            -7.0,
+            -16.0
+          ],
+          "CREST-M07": [
+            -1.0,
+            -7.0,
+            -16.0
+          ],
+          "CREST-M08": [
+            -1.0,
+            -7.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.408,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.4,
+          353.401,
+          353.402,
+          353.403,
+          353.404,
+          353.405,
+          353.406,
+          353.407,
+          353.408
+        ],
+        "dH_1h": 1,
+        "dH_3h": 3,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.408,
+            353.408,
+            353.408
+          ],
+          "CREST-M07": [
+            353.408,
+            353.408,
+            353.408
+          ],
+          "CREST-M08": [
+            353.408,
+            353.408,
+            353.408
+          ]
+        },
+        "hour": 7,
+        "actual_m": [
+          353.414,
+          353.423,
+          353.436
+        ],
+        "residual_mm": {
+          "M01": [
+            -6.0,
+            -15.0,
+            -28.0
+          ],
+          "CREST-M07": [
+            -6.0,
+            -15.0,
+            -28.0
+          ],
+          "CREST-M08": [
+            -6.0,
+            -15.0,
+            -28.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.414,
+        "history_m": [
+          353.4,
+          353.4,
+          353.4,
+          353.401,
+          353.402,
+          353.403,
+          353.404,
+          353.405,
+          353.406,
+          353.407,
+          353.408,
+          353.414
+        ],
+        "dH_1h": 6,
+        "dH_3h": 8,
+        "d2H": 5,
+        "precip_3h": 28,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.414,
+            353.414,
+            353.414
+          ],
+          "CREST-M07": [
+            353.414,
+            353.414,
+            353.414
+          ],
+          "CREST-M08": [
+            353.414,
+            353.414,
+            353.414
+          ]
+        },
+        "hour": 8,
+        "actual_m": [
+          353.423,
+          353.436,
+          353.455
+        ],
+        "residual_mm": {
+          "M01": [
+            -9.0,
+            -22.0,
+            -41.0
+          ],
+          "CREST-M07": [
+            -9.0,
+            -22.0,
+            -41.0
+          ],
+          "CREST-M08": [
+            -9.0,
+            -22.0,
+            -41.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.423,
+        "history_m": [
+          353.4,
+          353.4,
+          353.401,
+          353.402,
+          353.403,
+          353.404,
+          353.405,
+          353.406,
+          353.407,
+          353.408,
+          353.414,
+          353.423
+        ],
+        "dH_1h": 9,
+        "dH_3h": 16,
+        "d2H": 3,
+        "precip_3h": 28,
+        "gamma": 0.5,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.423,
+            353.423,
+            353.423
+          ],
+          "CREST-M07": [
+            353.423,
+            353.423,
+            353.423
+          ],
+          "CREST-M08": [
+            353.4275,
+            353.42975,
+            353.430875
+          ]
+        },
+        "hour": 9,
+        "actual_m": [
+          353.436,
+          353.455,
+          353.482
+        ],
+        "residual_mm": {
+          "M01": [
+            -13.0,
+            -32.0,
+            -59.0
+          ],
+          "CREST-M07": [
+            -13.0,
+            -32.0,
+            -59.0
+          ],
+          "CREST-M08": [
+            -8.5,
+            -25.25,
+            -51.125
+          ]
+        }
+      },
+      {
+        "stage_m": 353.436,
+        "history_m": [
+          353.4,
+          353.401,
+          353.402,
+          353.403,
+          353.404,
+          353.405,
+          353.406,
+          353.407,
+          353.408,
+          353.414,
+          353.423,
+          353.436
+        ],
+        "dH_1h": 13,
+        "dH_3h": 28,
+        "d2H": 4,
+        "precip_3h": 28,
+        "gamma": 0.5,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.436,
+            353.436,
+            353.436
+          ],
+          "CREST-M07": [
+            353.4425,
+            353.44575,
+            353.447375
+          ],
+          "CREST-M08": [
+            353.4425,
+            353.44575,
+            353.447375
+          ]
+        },
+        "hour": 10,
+        "actual_m": [
+          353.455,
+          353.482,
+          353.516
+        ],
+        "residual_mm": {
+          "M01": [
+            -19.0,
+            -46.0,
+            -80.0
+          ],
+          "CREST-M07": [
+            -12.5,
+            -36.25,
+            -68.625
+          ],
+          "CREST-M08": [
+            -12.5,
+            -36.25,
+            -68.625
+          ]
+        }
+      },
+      {
+        "stage_m": 353.455,
+        "history_m": [
+          353.401,
+          353.402,
+          353.403,
+          353.404,
+          353.405,
+          353.406,
+          353.407,
+          353.408,
+          353.414,
+          353.423,
+          353.436,
+          353.455
+        ],
+        "dH_1h": 19,
+        "dH_3h": 41,
+        "d2H": 6,
+        "precip_3h": 28,
+        "gamma": 0.5,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.455,
+            353.455,
+            353.455
+          ],
+          "CREST-M07": [
+            353.4645,
+            353.46925,
+            353.471625
+          ],
+          "CREST-M08": [
+            353.4645,
+            353.46925,
+            353.471625
+          ]
+        },
+        "hour": 11,
+        "actual_m": [
+          353.482,
+          353.516,
+          353.561
+        ],
+        "residual_mm": {
+          "M01": [
+            -27.0,
+            -61.0,
+            -106.0
+          ],
+          "CREST-M07": [
+            -17.5,
+            -46.75,
+            -89.375
+          ],
+          "CREST-M08": [
+            -17.5,
+            -46.75,
+            -89.375
+          ]
+        }
+      },
+      {
+        "stage_m": 353.482,
+        "history_m": [
+          353.402,
+          353.403,
+          353.404,
+          353.405,
+          353.406,
+          353.407,
+          353.408,
+          353.414,
+          353.423,
+          353.436,
+          353.455,
+          353.482
+        ],
+        "dH_1h": 27,
+        "dH_3h": 59,
+        "d2H": 8,
+        "precip_3h": 28,
+        "gamma": 0.65,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.482,
+            353.482,
+            353.482
+          ],
+          "CREST-M07": [
+            353.4955,
+            353.50225,
+            353.505625
+          ],
+          "CREST-M08": [
+            353.49955,
+            353.5109575,
+            353.51837237499996
+          ]
+        },
+        "hour": 12,
+        "actual_m": [
+          353.516,
+          353.561,
+          353.613
+        ],
+        "residual_mm": {
+          "M01": [
+            -34.0,
+            -79.0,
+            -131.0
+          ],
+          "CREST-M07": [
+            -20.5,
+            -58.75,
+            -107.375
+          ],
+          "CREST-M08": [
+            -16.45,
+            -50.0425,
+            -94.627625
+          ]
+        }
+      },
+      {
+        "stage_m": 353.516,
+        "history_m": [
+          353.403,
+          353.404,
+          353.405,
+          353.406,
+          353.407,
+          353.408,
+          353.414,
+          353.423,
+          353.436,
+          353.455,
+          353.482,
+          353.516
+        ],
+        "dH_1h": 34,
+        "dH_3h": 80,
+        "d2H": 7,
+        "precip_3h": 28,
+        "gamma": 0.65,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.516,
+            353.516,
+            353.516
+          ],
+          "CREST-M07": [
+            353.533,
+            353.5415,
+            353.54575
+          ],
+          "CREST-M08": [
+            353.5381,
+            353.55246500000004,
+            353.56180225
+          ]
+        },
+        "hour": 13,
+        "actual_m": [
+          353.561,
+          353.613,
+          353.671
+        ],
+        "residual_mm": {
+          "M01": [
+            -45.0,
+            -97.0,
+            -155.0
+          ],
+          "CREST-M07": [
+            -28.0,
+            -71.5,
+            -125.25
+          ],
+          "CREST-M08": [
+            -22.9,
+            -60.535,
+            -109.19775
+          ]
+        }
+      },
+      {
+        "stage_m": 353.561,
+        "history_m": [
+          353.404,
+          353.405,
+          353.406,
+          353.407,
+          353.408,
+          353.414,
+          353.423,
+          353.436,
+          353.455,
+          353.482,
+          353.516,
+          353.561
+        ],
+        "dH_1h": 45,
+        "dH_3h": 106,
+        "d2H": 11,
+        "precip_3h": 28,
+        "gamma": 0.65,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.561,
+            353.561,
+            353.561
+          ],
+          "CREST-M07": [
+            353.5835,
+            353.59475,
+            353.600375
+          ],
+          "CREST-M08": [
+            353.59025,
+            353.6092625,
+            353.621620625
+          ]
+        },
+        "hour": 14,
+        "actual_m": [
+          353.613,
+          353.671,
+          353.733
+        ],
+        "residual_mm": {
+          "M01": [
+            -52.0,
+            -110.0,
+            -172.0
+          ],
+          "CREST-M07": [
+            -29.5,
+            -76.25,
+            -132.625
+          ],
+          "CREST-M08": [
+            -22.75,
+            -61.7375,
+            -111.379375
+          ]
+        }
+      },
+      {
+        "stage_m": 353.613,
+        "history_m": [
+          353.405,
+          353.406,
+          353.407,
+          353.408,
+          353.414,
+          353.423,
+          353.436,
+          353.455,
+          353.482,
+          353.516,
+          353.561,
+          353.613
+        ],
+        "dH_1h": 52,
+        "dH_3h": 131,
+        "d2H": 7,
+        "precip_3h": 28,
+        "gamma": 0.65,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.613,
+            353.613,
+            353.613
+          ],
+          "CREST-M07": [
+            353.639,
+            353.652,
+            353.6585
+          ],
+          "CREST-M08": [
+            353.6468,
+            353.66877,
+            353.68305050000004
+          ]
+        },
+        "hour": 15,
+        "actual_m": [
+          353.671,
+          353.733,
+          353.79
+        ],
+        "residual_mm": {
+          "M01": [
+            -58.0,
+            -120.0,
+            -177.0
+          ],
+          "CREST-M07": [
+            -32.0,
+            -81.0,
+            -131.5
+          ],
+          "CREST-M08": [
+            -24.2,
+            -64.23,
+            -106.9495
+          ]
+        }
+      },
+      {
+        "stage_m": 353.671,
+        "history_m": [
+          353.406,
+          353.407,
+          353.408,
+          353.414,
+          353.423,
+          353.436,
+          353.455,
+          353.482,
+          353.516,
+          353.561,
+          353.613,
+          353.671
+        ],
+        "dH_1h": 58,
+        "dH_3h": 155,
+        "d2H": 6,
+        "precip_3h": 28,
+        "gamma": 0.65,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.671,
+            353.671,
+            353.671
+          ],
+          "CREST-M07": [
+            353.7,
+            353.7145,
+            353.72175
+          ],
+          "CREST-M08": [
+            353.7087,
+            353.733205,
+            353.74913325
+          ]
+        },
+        "hour": 16,
+        "actual_m": [
+          353.733,
+          353.79,
+          353.841
+        ],
+        "residual_mm": {
+          "M01": [
+            -62.0,
+            -119.0,
+            -170.0
+          ],
+          "CREST-M07": [
+            -33.0,
+            -75.5,
+            -119.25
+          ],
+          "CREST-M08": [
+            -24.3,
+            -56.795,
+            -91.86675
+          ]
+        }
+      },
+      {
+        "stage_m": 353.733,
+        "history_m": [
+          353.407,
+          353.408,
+          353.414,
+          353.423,
+          353.436,
+          353.455,
+          353.482,
+          353.516,
+          353.561,
+          353.613,
+          353.671,
+          353.733
+        ],
+        "dH_1h": 62,
+        "dH_3h": 172,
+        "d2H": 4,
+        "precip_3h": null,
+        "gamma": 0.65,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.733,
+            353.733,
+            353.733
+          ],
+          "CREST-M07": [
+            353.764,
+            353.7795,
+            353.78725
+          ],
+          "CREST-M08": [
+            353.7733,
+            353.799495,
+            353.81652175
+          ]
+        },
+        "hour": 17,
+        "actual_m": [
+          353.79,
+          353.841,
+          353.88
+        ],
+        "residual_mm": {
+          "M01": [
+            -57.0,
+            -108.0,
+            -147.0
+          ],
+          "CREST-M07": [
+            -26.0,
+            -61.5,
+            -92.75
+          ],
+          "CREST-M08": [
+            -16.7,
+            -41.505,
+            -63.47825
+          ]
+        }
+      },
+      {
+        "stage_m": 353.79,
+        "history_m": [
+          353.408,
+          353.414,
+          353.423,
+          353.436,
+          353.455,
+          353.482,
+          353.516,
+          353.561,
+          353.613,
+          353.671,
+          353.733,
+          353.79
+        ],
+        "dH_1h": 57,
+        "dH_3h": 177,
+        "d2H": -5,
+        "precip_3h": null,
+        "gamma": 0.3,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.79,
+            353.79,
+            353.79
+          ],
+          "CREST-M07": [
+            353.8185,
+            353.83275,
+            353.839875
+          ],
+          "CREST-M08": [
+            353.8071,
+            353.81223,
+            353.813769
+          ]
+        },
+        "hour": 18,
+        "actual_m": [
+          353.841,
+          353.88,
+          353.907
+        ],
+        "residual_mm": {
+          "M01": [
+            -51.0,
+            -90.0,
+            -117.0
+          ],
+          "CREST-M07": [
+            -22.5,
+            -47.25,
+            -67.125
+          ],
+          "CREST-M08": [
+            -33.9,
+            -67.77,
+            -93.231
+          ]
+        }
+      },
+      {
+        "stage_m": 353.841,
+        "history_m": [
+          353.414,
+          353.423,
+          353.436,
+          353.455,
+          353.482,
+          353.516,
+          353.561,
+          353.613,
+          353.671,
+          353.733,
+          353.79,
+          353.841
+        ],
+        "dH_1h": 51,
+        "dH_3h": 170,
+        "d2H": -6,
+        "precip_3h": null,
+        "gamma": 0.3,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.841,
+            353.841,
+            353.841
+          ],
+          "CREST-M07": [
+            353.8665,
+            353.87925,
+            353.885625
+          ],
+          "CREST-M08": [
+            353.8563,
+            353.86089000000004,
+            353.862267
+          ]
+        },
+        "hour": 19,
+        "actual_m": [
+          353.88,
+          353.907,
+          353.921
+        ],
+        "residual_mm": {
+          "M01": [
+            -39.0,
+            -66.0,
+            -80.0
+          ],
+          "CREST-M07": [
+            -13.5,
+            -27.75,
+            -35.375
+          ],
+          "CREST-M08": [
+            -23.7,
+            -46.11,
+            -58.733
+          ]
+        }
+      },
+      {
+        "stage_m": 353.88,
+        "history_m": [
+          353.423,
+          353.436,
+          353.455,
+          353.482,
+          353.516,
+          353.561,
+          353.613,
+          353.671,
+          353.733,
+          353.79,
+          353.841,
+          353.88
+        ],
+        "dH_1h": 39,
+        "dH_3h": 147,
+        "d2H": -12,
+        "precip_3h": null,
+        "gamma": 0.3,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.88,
+            353.88,
+            353.88
+          ],
+          "CREST-M07": [
+            353.8995,
+            353.90925,
+            353.914125
+          ],
+          "CREST-M08": [
+            353.8917,
+            353.89521,
+            353.896263
+          ]
+        },
+        "hour": 20,
+        "actual_m": [
+          353.907,
+          353.921,
+          353.926
+        ],
+        "residual_mm": {
+          "M01": [
+            -27.0,
+            -41.0,
+            -46.0
+          ],
+          "CREST-M07": [
+            -7.5,
+            -11.75,
+            -11.875
+          ],
+          "CREST-M08": [
+            -15.3,
+            -25.79,
+            -29.737
+          ]
+        }
+      },
+      {
+        "stage_m": 353.907,
+        "history_m": [
+          353.436,
+          353.455,
+          353.482,
+          353.516,
+          353.561,
+          353.613,
+          353.671,
+          353.733,
+          353.79,
+          353.841,
+          353.88,
+          353.907
+        ],
+        "dH_1h": 27,
+        "dH_3h": 117,
+        "d2H": -12,
+        "precip_3h": null,
+        "gamma": 0.3,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.907,
+            353.907,
+            353.907
+          ],
+          "CREST-M07": [
+            353.9205,
+            353.92725,
+            353.930625
+          ],
+          "CREST-M08": [
+            353.9151,
+            353.91753000000006,
+            353.91825900000003
+          ]
+        },
+        "hour": 21,
+        "actual_m": [
+          353.921,
+          353.926,
+          353.927
+        ],
+        "residual_mm": {
+          "M01": [
+            -14.0,
+            -19.0,
+            -20.0
+          ],
+          "CREST-M07": [
+            -0.5,
+            1.25,
+            3.625
+          ],
+          "CREST-M08": [
+            -5.9,
+            -8.47,
+            -8.741
+          ]
+        }
+      },
+      {
+        "stage_m": 353.921,
+        "history_m": [
+          353.455,
+          353.482,
+          353.516,
+          353.561,
+          353.613,
+          353.671,
+          353.733,
+          353.79,
+          353.841,
+          353.88,
+          353.907,
+          353.921
+        ],
+        "dH_1h": 14,
+        "dH_3h": 80,
+        "d2H": -13,
+        "precip_3h": null,
+        "gamma": 0.3,
+        "status": "SURGE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.921,
+            353.921,
+            353.921
+          ],
+          "CREST-M07": [
+            353.928,
+            353.9315,
+            353.93325
+          ],
+          "CREST-M08": [
+            353.9252,
+            353.92646,
+            353.926838
+          ]
+        },
+        "hour": 22,
+        "actual_m": [
+          353.926,
+          353.927,
+          353.924
+        ],
+        "residual_mm": {
+          "M01": [
+            -5.0,
+            -6.0,
+            -3.0
+          ],
+          "CREST-M07": [
+            2.0,
+            4.5,
+            9.25
+          ],
+          "CREST-M08": [
+            -0.8,
+            -0.54,
+            2.838
+          ]
+        }
+      },
+      {
+        "stage_m": 353.926,
+        "history_m": [
+          353.482,
+          353.516,
+          353.561,
+          353.613,
+          353.671,
+          353.733,
+          353.79,
+          353.841,
+          353.88,
+          353.907,
+          353.921,
+          353.926
+        ],
+        "dH_1h": 5,
+        "dH_3h": 46,
+        "d2H": -9,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.926,
+            353.926,
+            353.926
+          ],
+          "CREST-M07": [
+            353.926,
+            353.926,
+            353.926
+          ],
+          "CREST-M08": [
+            353.926,
+            353.926,
+            353.926
+          ]
+        },
+        "hour": 23,
+        "actual_m": [
+          353.927,
+          353.924,
+          353.916
+        ],
+        "residual_mm": {
+          "M01": [
+            -1.0,
+            2.0,
+            10.0
+          ],
+          "CREST-M07": [
+            -1.0,
+            2.0,
+            10.0
+          ],
+          "CREST-M08": [
+            -1.0,
+            2.0,
+            10.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.927,
+        "history_m": [
+          353.516,
+          353.561,
+          353.613,
+          353.671,
+          353.733,
+          353.79,
+          353.841,
+          353.88,
+          353.907,
+          353.921,
+          353.926,
+          353.927
+        ],
+        "dH_1h": 1,
+        "dH_3h": 20,
+        "d2H": -4,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.927,
+            353.927,
+            353.927
+          ],
+          "CREST-M07": [
+            353.927,
+            353.927,
+            353.927
+          ],
+          "CREST-M08": [
+            353.927,
+            353.927,
+            353.927
+          ]
+        },
+        "hour": 24,
+        "actual_m": [
+          353.924,
+          353.916,
+          353.902
+        ],
+        "residual_mm": {
+          "M01": [
+            3.0,
+            11.0,
+            25.0
+          ],
+          "CREST-M07": [
+            3.0,
+            11.0,
+            25.0
+          ],
+          "CREST-M08": [
+            3.0,
+            11.0,
+            25.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.924,
+        "history_m": [
+          353.561,
+          353.613,
+          353.671,
+          353.733,
+          353.79,
+          353.841,
+          353.88,
+          353.907,
+          353.921,
+          353.926,
+          353.927,
+          353.924
+        ],
+        "dH_1h": -3,
+        "dH_3h": 3,
+        "d2H": -4,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.924,
+            353.924,
+            353.924
+          ],
+          "CREST-M07": [
+            353.924,
+            353.924,
+            353.924
+          ],
+          "CREST-M08": [
+            353.924,
+            353.924,
+            353.924
+          ]
+        },
+        "hour": 25,
+        "actual_m": [
+          353.916,
+          353.902,
+          353.882
+        ],
+        "residual_mm": {
+          "M01": [
+            8.0,
+            22.0,
+            42.0
+          ],
+          "CREST-M07": [
+            8.0,
+            22.0,
+            42.0
+          ],
+          "CREST-M08": [
+            8.0,
+            22.0,
+            42.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.916,
+        "history_m": [
+          353.613,
+          353.671,
+          353.733,
+          353.79,
+          353.841,
+          353.88,
+          353.907,
+          353.921,
+          353.926,
+          353.927,
+          353.924,
+          353.916
+        ],
+        "dH_1h": -8,
+        "dH_3h": -10,
+        "d2H": -5,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.916,
+            353.916,
+            353.916
+          ],
+          "CREST-M07": [
+            353.916,
+            353.916,
+            353.916
+          ],
+          "CREST-M08": [
+            353.916,
+            353.916,
+            353.916
+          ]
+        },
+        "hour": 26,
+        "actual_m": [
+          353.902,
+          353.882,
+          353.859
+        ],
+        "residual_mm": {
+          "M01": [
+            14.0,
+            34.0,
+            57.0
+          ],
+          "CREST-M07": [
+            14.0,
+            34.0,
+            57.0
+          ],
+          "CREST-M08": [
+            14.0,
+            34.0,
+            57.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.902,
+        "history_m": [
+          353.671,
+          353.733,
+          353.79,
+          353.841,
+          353.88,
+          353.907,
+          353.921,
+          353.926,
+          353.927,
+          353.924,
+          353.916,
+          353.902
+        ],
+        "dH_1h": -14,
+        "dH_3h": -25,
+        "d2H": -6,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.902,
+            353.902,
+            353.902
+          ],
+          "CREST-M07": [
+            353.902,
+            353.902,
+            353.902
+          ],
+          "CREST-M08": [
+            353.902,
+            353.902,
+            353.902
+          ]
+        },
+        "hour": 27,
+        "actual_m": [
+          353.882,
+          353.859,
+          353.834
+        ],
+        "residual_mm": {
+          "M01": [
+            20.0,
+            43.0,
+            68.0
+          ],
+          "CREST-M07": [
+            20.0,
+            43.0,
+            68.0
+          ],
+          "CREST-M08": [
+            20.0,
+            43.0,
+            68.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.882,
+        "history_m": [
+          353.733,
+          353.79,
+          353.841,
+          353.88,
+          353.907,
+          353.921,
+          353.926,
+          353.927,
+          353.924,
+          353.916,
+          353.902,
+          353.882
+        ],
+        "dH_1h": -20,
+        "dH_3h": -42,
+        "d2H": -6,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.882,
+            353.882,
+            353.882
+          ],
+          "CREST-M07": [
+            353.882,
+            353.882,
+            353.882
+          ],
+          "CREST-M08": [
+            353.882,
+            353.882,
+            353.882
+          ]
+        },
+        "hour": 28,
+        "actual_m": [
+          353.859,
+          353.834,
+          353.811
+        ],
+        "residual_mm": {
+          "M01": [
+            23.0,
+            48.0,
+            71.0
+          ],
+          "CREST-M07": [
+            23.0,
+            48.0,
+            71.0
+          ],
+          "CREST-M08": [
+            23.0,
+            48.0,
+            71.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.859,
+        "history_m": [
+          353.79,
+          353.841,
+          353.88,
+          353.907,
+          353.921,
+          353.926,
+          353.927,
+          353.924,
+          353.916,
+          353.902,
+          353.882,
+          353.859
+        ],
+        "dH_1h": -23,
+        "dH_3h": -57,
+        "d2H": -3,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.859,
+            353.859,
+            353.859
+          ],
+          "CREST-M07": [
+            353.859,
+            353.859,
+            353.859
+          ],
+          "CREST-M08": [
+            353.859,
+            353.859,
+            353.859
+          ]
+        },
+        "hour": 29,
+        "actual_m": [
+          353.834,
+          353.811,
+          353.789
+        ],
+        "residual_mm": {
+          "M01": [
+            25.0,
+            48.0,
+            70.0
+          ],
+          "CREST-M07": [
+            25.0,
+            48.0,
+            70.0
+          ],
+          "CREST-M08": [
+            25.0,
+            48.0,
+            70.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.834,
+        "history_m": [
+          353.841,
+          353.88,
+          353.907,
+          353.921,
+          353.926,
+          353.927,
+          353.924,
+          353.916,
+          353.902,
+          353.882,
+          353.859,
+          353.834
+        ],
+        "dH_1h": -25,
+        "dH_3h": -68,
+        "d2H": -2,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.834,
+            353.834,
+            353.834
+          ],
+          "CREST-M07": [
+            353.834,
+            353.834,
+            353.834
+          ],
+          "CREST-M08": [
+            353.834,
+            353.834,
+            353.834
+          ]
+        },
+        "hour": 30,
+        "actual_m": [
+          353.811,
+          353.789,
+          353.77
+        ],
+        "residual_mm": {
+          "M01": [
+            23.0,
+            45.0,
+            64.0
+          ],
+          "CREST-M07": [
+            23.0,
+            45.0,
+            64.0
+          ],
+          "CREST-M08": [
+            23.0,
+            45.0,
+            64.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.811,
+        "history_m": [
+          353.88,
+          353.907,
+          353.921,
+          353.926,
+          353.927,
+          353.924,
+          353.916,
+          353.902,
+          353.882,
+          353.859,
+          353.834,
+          353.811
+        ],
+        "dH_1h": -23,
+        "dH_3h": -71,
+        "d2H": 2,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.811,
+            353.811,
+            353.811
+          ],
+          "CREST-M07": [
+            353.811,
+            353.811,
+            353.811
+          ],
+          "CREST-M08": [
+            353.811,
+            353.811,
+            353.811
+          ]
+        },
+        "hour": 31,
+        "actual_m": [
+          353.789,
+          353.77,
+          353.753
+        ],
+        "residual_mm": {
+          "M01": [
+            22.0,
+            41.0,
+            58.0
+          ],
+          "CREST-M07": [
+            22.0,
+            41.0,
+            58.0
+          ],
+          "CREST-M08": [
+            22.0,
+            41.0,
+            58.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.789,
+        "history_m": [
+          353.907,
+          353.921,
+          353.926,
+          353.927,
+          353.924,
+          353.916,
+          353.902,
+          353.882,
+          353.859,
+          353.834,
+          353.811,
+          353.789
+        ],
+        "dH_1h": -22,
+        "dH_3h": -70,
+        "d2H": 1,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.789,
+            353.789,
+            353.789
+          ],
+          "CREST-M07": [
+            353.789,
+            353.789,
+            353.789
+          ],
+          "CREST-M08": [
+            353.789,
+            353.789,
+            353.789
+          ]
+        },
+        "hour": 32,
+        "actual_m": [
+          353.77,
+          353.753,
+          353.739
+        ],
+        "residual_mm": {
+          "M01": [
+            19.0,
+            36.0,
+            50.0
+          ],
+          "CREST-M07": [
+            19.0,
+            36.0,
+            50.0
+          ],
+          "CREST-M08": [
+            19.0,
+            36.0,
+            50.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.77,
+        "history_m": [
+          353.921,
+          353.926,
+          353.927,
+          353.924,
+          353.916,
+          353.902,
+          353.882,
+          353.859,
+          353.834,
+          353.811,
+          353.789,
+          353.77
+        ],
+        "dH_1h": -19,
+        "dH_3h": -64,
+        "d2H": 3,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.77,
+            353.77,
+            353.77
+          ],
+          "CREST-M07": [
+            353.77,
+            353.77,
+            353.77
+          ],
+          "CREST-M08": [
+            353.77,
+            353.77,
+            353.77
+          ]
+        },
+        "hour": 33,
+        "actual_m": [
+          353.753,
+          353.739,
+          353.727
+        ],
+        "residual_mm": {
+          "M01": [
+            17.0,
+            31.0,
+            43.0
+          ],
+          "CREST-M07": [
+            17.0,
+            31.0,
+            43.0
+          ],
+          "CREST-M08": [
+            17.0,
+            31.0,
+            43.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.753,
+        "history_m": [
+          353.926,
+          353.927,
+          353.924,
+          353.916,
+          353.902,
+          353.882,
+          353.859,
+          353.834,
+          353.811,
+          353.789,
+          353.77,
+          353.753
+        ],
+        "dH_1h": -17,
+        "dH_3h": -58,
+        "d2H": 2,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.753,
+            353.753,
+            353.753
+          ],
+          "CREST-M07": [
+            353.753,
+            353.753,
+            353.753
+          ],
+          "CREST-M08": [
+            353.753,
+            353.753,
+            353.753
+          ]
+        },
+        "hour": 34,
+        "actual_m": [
+          353.739,
+          353.727,
+          353.717
+        ],
+        "residual_mm": {
+          "M01": [
+            14.0,
+            26.0,
+            36.0
+          ],
+          "CREST-M07": [
+            14.0,
+            26.0,
+            36.0
+          ],
+          "CREST-M08": [
+            14.0,
+            26.0,
+            36.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.739,
+        "history_m": [
+          353.927,
+          353.924,
+          353.916,
+          353.902,
+          353.882,
+          353.859,
+          353.834,
+          353.811,
+          353.789,
+          353.77,
+          353.753,
+          353.739
+        ],
+        "dH_1h": -14,
+        "dH_3h": -50,
+        "d2H": 3,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.739,
+            353.739,
+            353.739
+          ],
+          "CREST-M07": [
+            353.739,
+            353.739,
+            353.739
+          ],
+          "CREST-M08": [
+            353.739,
+            353.739,
+            353.739
+          ]
+        },
+        "hour": 35,
+        "actual_m": [
+          353.727,
+          353.717,
+          353.709
+        ],
+        "residual_mm": {
+          "M01": [
+            12.0,
+            22.0,
+            30.0
+          ],
+          "CREST-M07": [
+            12.0,
+            22.0,
+            30.0
+          ],
+          "CREST-M08": [
+            12.0,
+            22.0,
+            30.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.727,
+        "history_m": [
+          353.924,
+          353.916,
+          353.902,
+          353.882,
+          353.859,
+          353.834,
+          353.811,
+          353.789,
+          353.77,
+          353.753,
+          353.739,
+          353.727
+        ],
+        "dH_1h": -12,
+        "dH_3h": -43,
+        "d2H": 2,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.727,
+            353.727,
+            353.727
+          ],
+          "CREST-M07": [
+            353.727,
+            353.727,
+            353.727
+          ],
+          "CREST-M08": [
+            353.727,
+            353.727,
+            353.727
+          ]
+        },
+        "hour": 36,
+        "actual_m": [
+          353.717,
+          353.709,
+          353.703
+        ],
+        "residual_mm": {
+          "M01": [
+            10.0,
+            18.0,
+            24.0
+          ],
+          "CREST-M07": [
+            10.0,
+            18.0,
+            24.0
+          ],
+          "CREST-M08": [
+            10.0,
+            18.0,
+            24.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.717,
+        "history_m": [
+          353.916,
+          353.902,
+          353.882,
+          353.859,
+          353.834,
+          353.811,
+          353.789,
+          353.77,
+          353.753,
+          353.739,
+          353.727,
+          353.717
+        ],
+        "dH_1h": -10,
+        "dH_3h": -36,
+        "d2H": 2,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.717,
+            353.717,
+            353.717
+          ],
+          "CREST-M07": [
+            353.717,
+            353.717,
+            353.717
+          ],
+          "CREST-M08": [
+            353.717,
+            353.717,
+            353.717
+          ]
+        },
+        "hour": 37,
+        "actual_m": [
+          353.709,
+          353.703,
+          353.698
+        ],
+        "residual_mm": {
+          "M01": [
+            8.0,
+            14.0,
+            19.0
+          ],
+          "CREST-M07": [
+            8.0,
+            14.0,
+            19.0
+          ],
+          "CREST-M08": [
+            8.0,
+            14.0,
+            19.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.709,
+        "history_m": [
+          353.902,
+          353.882,
+          353.859,
+          353.834,
+          353.811,
+          353.789,
+          353.77,
+          353.753,
+          353.739,
+          353.727,
+          353.717,
+          353.709
+        ],
+        "dH_1h": -8,
+        "dH_3h": -30,
+        "d2H": 2,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.709,
+            353.709,
+            353.709
+          ],
+          "CREST-M07": [
+            353.709,
+            353.709,
+            353.709
+          ],
+          "CREST-M08": [
+            353.709,
+            353.709,
+            353.709
+          ]
+        },
+        "hour": 38,
+        "actual_m": [
+          353.703,
+          353.698,
+          353.694
+        ],
+        "residual_mm": {
+          "M01": [
+            6.0,
+            11.0,
+            15.0
+          ],
+          "CREST-M07": [
+            6.0,
+            11.0,
+            15.0
+          ],
+          "CREST-M08": [
+            6.0,
+            11.0,
+            15.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.703,
+        "history_m": [
+          353.882,
+          353.859,
+          353.834,
+          353.811,
+          353.789,
+          353.77,
+          353.753,
+          353.739,
+          353.727,
+          353.717,
+          353.709,
+          353.703
+        ],
+        "dH_1h": -6,
+        "dH_3h": -24,
+        "d2H": 2,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.703,
+            353.703,
+            353.703
+          ],
+          "CREST-M07": [
+            353.703,
+            353.703,
+            353.703
+          ],
+          "CREST-M08": [
+            353.703,
+            353.703,
+            353.703
+          ]
+        },
+        "hour": 39,
+        "actual_m": [
+          353.698,
+          353.694,
+          353.691
+        ],
+        "residual_mm": {
+          "M01": [
+            5.0,
+            9.0,
+            12.0
+          ],
+          "CREST-M07": [
+            5.0,
+            9.0,
+            12.0
+          ],
+          "CREST-M08": [
+            5.0,
+            9.0,
+            12.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.698,
+        "history_m": [
+          353.859,
+          353.834,
+          353.811,
+          353.789,
+          353.77,
+          353.753,
+          353.739,
+          353.727,
+          353.717,
+          353.709,
+          353.703,
+          353.698
+        ],
+        "dH_1h": -5,
+        "dH_3h": -19,
+        "d2H": 1,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.698,
+            353.698,
+            353.698
+          ],
+          "CREST-M07": [
+            353.698,
+            353.698,
+            353.698
+          ],
+          "CREST-M08": [
+            353.698,
+            353.698,
+            353.698
+          ]
+        },
+        "hour": 40,
+        "actual_m": [
+          353.694,
+          353.691,
+          353.689
+        ],
+        "residual_mm": {
+          "M01": [
+            4.0,
+            7.0,
+            9.0
+          ],
+          "CREST-M07": [
+            4.0,
+            7.0,
+            9.0
+          ],
+          "CREST-M08": [
+            4.0,
+            7.0,
+            9.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.694,
+        "history_m": [
+          353.834,
+          353.811,
+          353.789,
+          353.77,
+          353.753,
+          353.739,
+          353.727,
+          353.717,
+          353.709,
+          353.703,
+          353.698,
+          353.694
+        ],
+        "dH_1h": -4,
+        "dH_3h": -15,
+        "d2H": 1,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.694,
+            353.694,
+            353.694
+          ],
+          "CREST-M07": [
+            353.694,
+            353.694,
+            353.694
+          ],
+          "CREST-M08": [
+            353.694,
+            353.694,
+            353.694
+          ]
+        },
+        "hour": 41,
+        "actual_m": [
+          353.691,
+          353.689,
+          353.688
+        ],
+        "residual_mm": {
+          "M01": [
+            3.0,
+            5.0,
+            6.0
+          ],
+          "CREST-M07": [
+            3.0,
+            5.0,
+            6.0
+          ],
+          "CREST-M08": [
+            3.0,
+            5.0,
+            6.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.691,
+        "history_m": [
+          353.811,
+          353.789,
+          353.77,
+          353.753,
+          353.739,
+          353.727,
+          353.717,
+          353.709,
+          353.703,
+          353.698,
+          353.694,
+          353.691
+        ],
+        "dH_1h": -3,
+        "dH_3h": -12,
+        "d2H": 1,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.691,
+            353.691,
+            353.691
+          ],
+          "CREST-M07": [
+            353.691,
+            353.691,
+            353.691
+          ],
+          "CREST-M08": [
+            353.691,
+            353.691,
+            353.691
+          ]
+        },
+        "hour": 42,
+        "actual_m": [
+          353.689,
+          353.688,
+          353.688
+        ],
+        "residual_mm": {
+          "M01": [
+            2.0,
+            3.0,
+            3.0
+          ],
+          "CREST-M07": [
+            2.0,
+            3.0,
+            3.0
+          ],
+          "CREST-M08": [
+            2.0,
+            3.0,
+            3.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.689,
+        "history_m": [
+          353.789,
+          353.77,
+          353.753,
+          353.739,
+          353.727,
+          353.717,
+          353.709,
+          353.703,
+          353.698,
+          353.694,
+          353.691,
+          353.689
+        ],
+        "dH_1h": -2,
+        "dH_3h": -9,
+        "d2H": 1,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.689,
+            353.689,
+            353.689
+          ],
+          "CREST-M07": [
+            353.689,
+            353.689,
+            353.689
+          ],
+          "CREST-M08": [
+            353.689,
+            353.689,
+            353.689
+          ]
+        },
+        "hour": 43,
+        "actual_m": [
+          353.688,
+          353.688,
+          353.688
+        ],
+        "residual_mm": {
+          "M01": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "CREST-M07": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "CREST-M08": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.688,
+        "history_m": [
+          353.77,
+          353.753,
+          353.739,
+          353.727,
+          353.717,
+          353.709,
+          353.703,
+          353.698,
+          353.694,
+          353.691,
+          353.689,
+          353.688
+        ],
+        "dH_1h": -1,
+        "dH_3h": -6,
+        "d2H": 1,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.688,
+            353.688,
+            353.688
+          ],
+          "CREST-M07": [
+            353.688,
+            353.688,
+            353.688
+          ],
+          "CREST-M08": [
+            353.688,
+            353.688,
+            353.688
+          ]
+        },
+        "hour": 44,
+        "actual_m": [
+          353.688,
+          353.688,
+          353.688
+        ],
+        "residual_mm": {
+          "M01": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "CREST-M07": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "CREST-M08": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "stage_m": 353.688,
+        "history_m": [
+          353.753,
+          353.739,
+          353.727,
+          353.717,
+          353.709,
+          353.703,
+          353.698,
+          353.694,
+          353.691,
+          353.689,
+          353.688,
+          353.688
+        ],
+        "dH_1h": 0,
+        "dH_3h": -3,
+        "d2H": 1,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.688,
+            353.688,
+            353.688
+          ],
+          "CREST-M07": [
+            353.688,
+            353.688,
+            353.688
+          ],
+          "CREST-M08": [
+            353.688,
+            353.688,
+            353.688
+          ]
+        },
+        "hour": 45,
+        "actual_m": [
+          353.688,
+          353.688,
+          null
+        ],
+        "residual_mm": {
+          "M01": [
+            0.0,
+            0.0,
+            null
+          ],
+          "CREST-M07": [
+            0.0,
+            0.0,
+            null
+          ],
+          "CREST-M08": [
+            0.0,
+            0.0,
+            null
+          ]
+        }
+      },
+      {
+        "stage_m": 353.688,
+        "history_m": [
+          353.739,
+          353.727,
+          353.717,
+          353.709,
+          353.703,
+          353.698,
+          353.694,
+          353.691,
+          353.689,
+          353.688,
+          353.688,
+          353.688
+        ],
+        "dH_1h": 0,
+        "dH_3h": -1,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.688,
+            353.688,
+            353.688
+          ],
+          "CREST-M07": [
+            353.688,
+            353.688,
+            353.688
+          ],
+          "CREST-M08": [
+            353.688,
+            353.688,
+            353.688
+          ]
+        },
+        "hour": 46,
+        "actual_m": [
+          353.688,
+          null,
+          null
+        ],
+        "residual_mm": {
+          "M01": [
+            0.0,
+            null,
+            null
+          ],
+          "CREST-M07": [
+            0.0,
+            null,
+            null
+          ],
+          "CREST-M08": [
+            0.0,
+            null,
+            null
+          ]
+        }
+      },
+      {
+        "stage_m": 353.688,
+        "history_m": [
+          353.727,
+          353.717,
+          353.709,
+          353.703,
+          353.698,
+          353.694,
+          353.691,
+          353.689,
+          353.688,
+          353.688,
+          353.688,
+          353.688
+        ],
+        "dH_1h": 0,
+        "dH_3h": 0,
+        "d2H": 0,
+        "precip_3h": null,
+        "gamma": null,
+        "status": "PERSISTENCE",
+        "telemetry_age_hours": 0,
+        "predictions_m": {
+          "M01": [
+            353.688,
+            353.688,
+            353.688
+          ],
+          "CREST-M07": [
+            353.688,
+            353.688,
+            353.688
+          ],
+          "CREST-M08": [
+            353.688,
+            353.688,
+            353.688
+          ]
+        },
+        "hour": 47,
+        "actual_m": [
+          null,
+          null,
+          null
+        ],
+        "residual_mm": {
+          "M01": [
+            null,
+            null,
+            null
+          ],
+          "CREST-M07": [
+            null,
+            null,
+            null
+          ],
+          "CREST-M08": [
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    ]
+  }
+}
