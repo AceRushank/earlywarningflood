@@ -65,7 +65,7 @@ body {
   min-height: 100vh;
   background: var(--bg-canvas);
   color: var(--text-primary);
-  font: 13px/1.48 var(--font-sans);
+  font: 15.5px/1.55 var(--font-sans);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -87,12 +87,13 @@ footer {
   position: sticky;
   top: 0;
   z-index: 100;
+  min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  padding-block: 8px;
+  gap: 14px;
+  padding: 16px max(28px, calc((100vw - 1360px) / 2));
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -100,14 +101,14 @@ footer {
 .header-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   min-width: 0;
 }
 
 .brand-icon {
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
   background: #f0fdfa;
   border: 1px solid #99f6e4;
   border-radius: var(--radius-sm);
@@ -117,9 +118,14 @@ footer {
   color: var(--stage-observed);
 }
 
+.brand-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
 .header-title {
   display: block;
-  font-size: 13.5px;
+  font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--text-primary);
@@ -128,16 +134,16 @@ footer {
 
 .header-subtitle {
   display: block;
-  font-size: 11px;
+  font-size: 0.85rem;
   color: var(--text-secondary);
   white-space: nowrap;
 }
 
 .badge-prototype {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 0.82rem;
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 6px 12px;
   border-radius: var(--radius-sm);
   background: var(--bg-subtle);
   color: var(--text-secondary);
@@ -154,8 +160,8 @@ footer {
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  padding: 2px;
-  gap: 2px;
+  padding: 4px;
+  gap: 4px;
 }
 
 button,
@@ -188,9 +194,9 @@ input:focus-visible,
 }
 
 #tabs button {
-  font-size: 12px;
+  font-size: 0.95rem;
   font-weight: 600;
-  padding: 5px 11px;
+  padding: 10px 18px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
@@ -239,13 +245,13 @@ h1 {
 }
 
 h2 {
-  font-size: 13.5px;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 h3 {
-  font-size: 12px;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -255,8 +261,8 @@ p, .muted {
 }
 
 .page-head p {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: 3px;
+  font-size: 0.95rem;
 }
 
 .tag {
@@ -305,7 +311,7 @@ p, .muted {
 }
 
 .telemetry-cell {
-  padding: 10px 14px;
+  padding: 14px 16px;
   min-width: 0;
 }
 
@@ -314,7 +320,7 @@ p, .muted {
 }
 
 .telemetry-cell h3 {
-  font-size: 11px;
+  font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
@@ -322,15 +328,15 @@ p, .muted {
 
 .telemetry-cell strong {
   display: block;
-  margin-top: 2px;
-  font: 700 1.2rem var(--font-mono);
+  margin-top: 4px;
+  font: 700 1.85rem var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--stage-observed);
 }
 
 .telemetry-cell p {
-  font-size: 11.5px;
-  margin-top: 2px;
+  font-size: 0.9rem;
+  margin-top: 3px;
 }
 
 /* ==========================================================================
@@ -424,7 +430,7 @@ p, .muted {
 label,
 .label {
   color: var(--text-secondary);
-  font-size: 11.5px;
+  font-size: 0.9rem;
   font-weight: 600;
 }
 
@@ -640,19 +646,19 @@ svg text {
 table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 12px;
+  font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
 }
 
 th, td {
-  padding: 7px 9px;
+  padding: 10px 12px;
   text-align: left;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 thead th {
   color: var(--text-secondary);
-  font-size: 10.5px;
+  font-size: 0.85rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -929,9 +935,9 @@ td,
 }
 
 .kpi-explain {
-  font-size: 11px;
+  font-size: 0.85rem;
   color: var(--text-muted);
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .takeaway-banner {
