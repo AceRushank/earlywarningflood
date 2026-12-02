@@ -1,0 +1,582 @@
+{
+  "settings": {
+    "rollover_definition": "H(t-1) < H(t) and H(t+1) <= H(t), used for scoring only",
+    "telemetry_age_hours": 0.0,
+    "rainfall_availability": "Three complete consecutive hourly bins ending by the origin, or a supplied trailing 3h accumulation",
+    "reservoir_discharge_available": false
+  },
+  "stations": {
+    "Vishnupuri Barrage": {
+      "basin": "Godavari",
+      "regime": "ALLUVIAL",
+      "stage_samples": 6781,
+      "conflicting_stage_timestamps": 0,
+      "origins_with_rainfall": 2002,
+      "origins_with_wet_gate_rainfall": 6,
+      "sources": [
+        "data/events_2026/vishnupuri_telemetry_event_a_2026.csv",
+        "data/historical/dataset_2026_full_season_aligned.csv",
+        "data/historical/dataset_2026_september_aligned.csv",
+        "data/historical/downstream_predictions_2026.csv",
+        "data/historical/event_july2026_predictions.csv",
+        "data/historical/test_predictions_2026.csv",
+        "data/historical/vishnupuri_telemetry_2026_probe.csv",
+        "river_forecasting/outputs/backup_phase1/event1_aligned_rainfall_stage.csv",
+        "river_forecasting/outputs/event1_aligned_rainfall_stage.csv",
+        "river_forecasting/outputs/phase5_upstream_telemetry/experiment_predictions.csv",
+        "river_forecasting/outputs/phase6_medium_range/row_level_predictions.csv",
+        "river_forecasting/outputs/stage_observations.csv"
+      ],
+      "metrics": {
+        "M01": {
+          "+1h": {
+            "n": 6071,
+            "mae_mm": 11.929830340965449,
+            "rollover_n": 1513,
+            "rollover_mae_mm": 10.555849306015258
+          },
+          "+2h": {
+            "n": 6042,
+            "mae_mm": 16.787156570671943,
+            "rollover_n": 1470,
+            "rollover_mae_mm": 13.306802721088227
+          },
+          "+3h": {
+            "n": 6026,
+            "mae_mm": 21.3448390308664,
+            "rollover_n": 1466,
+            "rollover_mae_mm": 16.37926330150103
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 6071,
+            "mae_mm": 11.954949761159835,
+            "rollover_n": 1513,
+            "rollover_mae_mm": 13.339722405816975
+          },
+          "+2h": {
+            "n": 6042,
+            "mae_mm": 16.964788149619306,
+            "rollover_n": 1470,
+            "rollover_mae_mm": 17.170238095237945
+          },
+          "+3h": {
+            "n": 6026,
+            "mae_mm": 21.4039163624296,
+            "rollover_n": 1466,
+            "rollover_mae_mm": 20.474079126876035
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 6071,
+            "mae_mm": 12.225242958326701,
+            "rollover_n": 1513,
+            "rollover_mae_mm": 13.798050231329203
+          },
+          "+2h": {
+            "n": 6042,
+            "mae_mm": 17.420443561734565,
+            "rollover_n": 1470,
+            "rollover_mae_mm": 18.225324829931825
+          },
+          "+3h": {
+            "n": 6026,
+            "mae_mm": 21.963382550614117,
+            "rollover_n": 1466,
+            "rollover_mae_mm": 22.00540441678044
+          }
+        }
+      }
+    },
+    "Shivade": {
+      "basin": "Krishna",
+      "regime": "ALLUVIAL",
+      "stage_samples": 0,
+      "conflicting_stage_timestamps": 0,
+      "origins_with_rainfall": 0,
+      "origins_with_wet_gate_rainfall": 0,
+      "sources": [],
+      "metrics": {
+        "M01": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        }
+      }
+    },
+    "Shigaon": {
+      "basin": "Krishna",
+      "regime": "ALLUVIAL",
+      "stage_samples": 0,
+      "conflicting_stage_timestamps": 0,
+      "origins_with_rainfall": 0,
+      "origins_with_wet_gate_rainfall": 0,
+      "sources": [],
+      "metrics": {
+        "M01": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        }
+      }
+    },
+    "Ankali Bridge": {
+      "basin": "Krishna",
+      "regime": "ALLUVIAL",
+      "stage_samples": 0,
+      "conflicting_stage_timestamps": 0,
+      "origins_with_rainfall": 0,
+      "origins_with_wet_gate_rainfall": 0,
+      "sources": [],
+      "metrics": {
+        "M01": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        }
+      }
+    },
+    "Suki Dam": {
+      "basin": "Tapi",
+      "regime": "RESERVOIR",
+      "stage_samples": 0,
+      "conflicting_stage_timestamps": 0,
+      "origins_with_rainfall": 0,
+      "origins_with_wet_gate_rainfall": 0,
+      "sources": [],
+      "metrics": {
+        "M01": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        }
+      }
+    },
+    "Gosekhurd Dam": {
+      "basin": "Wainganga",
+      "regime": "RESERVOIR",
+      "stage_samples": 0,
+      "conflicting_stage_timestamps": 0,
+      "origins_with_rainfall": 0,
+      "origins_with_wet_gate_rainfall": 0,
+      "sources": [],
+      "metrics": {
+        "M01": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        }
+      }
+    },
+    "Pauni Bridge": {
+      "basin": "Wainganga",
+      "regime": "ALLUVIAL",
+      "stage_samples": 0,
+      "conflicting_stage_timestamps": 0,
+      "origins_with_rainfall": 0,
+      "origins_with_wet_gate_rainfall": 0,
+      "sources": [],
+      "metrics": {
+        "M01": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M07": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        },
+        "CREST-M08": {
+          "+1h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+2h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          },
+          "+3h": {
+            "n": 0,
+            "mae_mm": null,
+            "rollover_n": 0,
+            "rollover_mae_mm": null
+          }
+        }
+      }
+    }
+  },
+  "pooled": {
+    "M01": {
+      "+1h": {
+        "n": 6071,
+        "mae_mm": 11.929830340965449,
+        "rollover_n": 1513,
+        "rollover_mae_mm": 10.555849306015258
+      },
+      "+2h": {
+        "n": 6042,
+        "mae_mm": 16.787156570671943,
+        "rollover_n": 1470,
+        "rollover_mae_mm": 13.306802721088227
+      },
+      "+3h": {
+        "n": 6026,
+        "mae_mm": 21.3448390308664,
+        "rollover_n": 1466,
+        "rollover_mae_mm": 16.37926330150103
+      }
+    },
+    "CREST-M07": {
+      "+1h": {
+        "n": 6071,
+        "mae_mm": 11.954949761159835,
+        "rollover_n": 1513,
+        "rollover_mae_mm": 13.339722405816975
+      },
+      "+2h": {
+        "n": 6042,
+        "mae_mm": 16.964788149619306,
+        "rollover_n": 1470,
+        "rollover_mae_mm": 17.170238095237945
+      },
+      "+3h": {
+        "n": 6026,
+        "mae_mm": 21.4039163624296,
+        "rollover_n": 1466,
+        "rollover_mae_mm": 20.474079126876035
+      }
+    },
+    "CREST-M08": {
+      "+1h": {
+        "n": 6071,
+        "mae_mm": 12.225242958326701,
+        "rollover_n": 1513,
+        "rollover_mae_mm": 13.798050231329203
+      },
+      "+2h": {
+        "n": 6042,
+        "mae_mm": 17.420443561734565,
+        "rollover_n": 1470,
+        "rollover_mae_mm": 18.225324829931825
+      },
+      "+3h": {
+        "n": 6026,
+        "mae_mm": 21.963382550614117,
+        "rollover_n": 1466,
+        "rollover_mae_mm": 22.00540441678044
+      }
+    }
+  }
+}
