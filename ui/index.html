@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8fafc">
+  <meta name="theme-color" content="#060b14">
   <title>HydroNexus | Multi-Basin Stage Intelligence</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="research.css?v=3">
+  <link rel="stylesheet" href="research.css?v=4">
+  <script defer src="vendor/three.min.js"></script>
   <script defer src="research.js"></script>
 </head>
 <body>
@@ -32,6 +33,7 @@
     <p id="load-status" role="status">Loading research bundle…</p>
     <section id="live" role="tabpanel" aria-labelledby="tab-live" hidden>
       <div class="page-head"><div><div class="eyebrow">STAGE OPERATIONS</div><h1>Live Monitoring</h1><p>Inspect station geometry, gate decisions, and three-hour stage forecasts.</p></div><span class="tag">HISTORICAL TELEMETRY</span></div>
+      <div id="alert-banner" class="alert-banner" role="status" aria-live="polite"></div>
       <div id="kpis" class="cards"></div>
       <div class="control panel">
         <label>Monitoring station <select id="station"></select></label>
@@ -52,12 +54,13 @@
       <div class="page-head"><div><div class="eyebrow">ARCHIVED TELEMETRY BENCHMARK</div><h1>Research Results</h1><p>Paired forecast errors across seven stations and three horizons.</p></div></div>
       <div id="executive" class="panel callout"></div>
       <div id="cohorts" class="pills filters"></div>
+      <div id="basin-chart"></div>
       <div id="results"></div>
       <article class="panel"><header><h2>Poster · Seven-model architecture comparison</h2><label>Evaluation <select id="poster-select"></select></label></header><div id="poster"></div></article>
     </section>
     <section id="stations" role="tabpanel" aria-labelledby="tab-stations" hidden>
       <div class="page-head"><div><div class="eyebrow">MAHARASHTRA NETWORK</div><h1>Stations &amp; Basins</h1><p>Select a basin to inspect its stations and reference levels.</p></div></div>
-      <article class="panel"><header><h2>Basin routing schematic</h2><span class="muted">Schematic · distances not to scale</span></header><div id="routing" class="svg-scroll"></div></article>
+      <article class="panel"><header><h2>Basin routing schematic</h2><span class="muted">Click a basin to filter or a station node to inspect telemetry</span></header><div id="routing" class="svg-scroll"></div><div id="topo-popover"></div></article>
       <div id="station-cards" class="cards"></div>
     </section>
     <section id="quality" role="tabpanel" aria-labelledby="tab-quality" hidden>

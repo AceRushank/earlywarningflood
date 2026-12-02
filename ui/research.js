@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const models = ["M01", "CREST-M07", "CREST-M08"];
 const horizons = ["+1h", "+2h", "+3h"];
 const color = {M01: "var(--forecast-pers)", "CREST-M07": "var(--forecast-ridge)", "CREST-M08": "var(--stage-observed)"};
+const hexColor = {M01: "#34d399", "CREST-M07": "#a78bfa", "CREST-M08": "#38bdf8"};
 const dash = {M01: "2 5", "CREST-M07": "8 5", "CREST-M08": ""};
 const labels = {SURGE: "Trend gate open", PERSISTENCE: "Persistence", RESERVOIR_LOCK: "Reservoir lock", STALE: "STALE TELEMETRY BLOCKED (>3.0h)"};
 const format = (value, digits = 2) => value == null ? "—" : Number(value).toFixed(digits);
@@ -13,12 +14,27 @@ const table = (headers, rows) => `<div class="table-wrap"><table><thead><tr>${he
 const row = (label, values) => `<tr><th scope="row">${label}</th>${values.map((x) => `<td>${x}</td>`).join("")}</tr>`;
 const bar = (ratio, fill = "") => `<span class="bar" aria-hidden="true"><i style="width:${Math.min(100, Math.max(0, ratio * 100))}%;background-color:${fill}"></i></span>`;
 
-let data, timer, activeTab = "live", preset = "Peak Surge", basin = "";
+let data, timer, activeTab = "live", preset = "Peak Surge", basin = "", selectedTopoStation = "";
+let channelView = "3d";
+let chartHorizon = "+1h";
 let previousWater;
+let threeState = null;
 const chartFrames = new Map();
+
+function disposeThree() {
+  if (!threeState) return;
+  if (threeState.raf) cancelAnimationFrame(threeState.raf);
+  if (threeState.resizeObserver) threeState.resizeObserver.disconnect();
+  if (threeState.renderer) {
+    threeState.renderer.dispose();
+    threeState.renderer.domElement?.remove();
+  }
+  threeState = null;
+}
 
 function tab(target, focus = false) {
   if (target !== "replay") stopReplay();
+  if (target !== "live") disposeThree();
   activeTab = target;
   document.querySelectorAll("[role=tab]").forEach((button) => {
     const selected = button.getAttribute("aria-controls") === target;
@@ -27,6 +43,7 @@ function tab(target, focus = false) {
     $(button.getAttribute("aria-controls")).hidden = !selected;
     if (selected && focus) button.focus();
   });
+  if (target === "live" && data && channelView === "3d") renderLive();
   if (target === "quality") renderFreshness();
 }
 
@@ -51,6 +68,178 @@ function channel(frame, station) {
     <path d="M38 30H44L141 206H225L322 30H349" fill="none" stroke="var(--text-muted)" stroke-width="2"/>${datum}
     <text x="39" y="232">CHANNEL SECTION</text><text x="348" y="232" text-anchor="end">STAGE · m</text>
   </svg>`;
+}
+
+function mountThreeChannel(container, frame, station) {
+  disposeThree();
+  if (!container || typeof THREE === "undefined") return false;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  } catch {
+    return false;
+  }
+
+  const width = Math.max(300, container.clientWidth || 460);
+  const height = Math.max(240, container.clientHeight || 270);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(width, height);
+  container.innerHTML = "";
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+
+  const levels = Object.entries(station.thresholds_m_msl || {});
+  const stages = Object.values(station.scenarios).map((item) => item.stage_m);
+  const projected = frame.predictions_m["CREST-M08"];
+  const proj3h = projected ? projected[2] : null;
+  const allVals = [...stages, ...levels.map(([, v]) => v), ...(proj3h != null ? [proj3h] : [])];
+  const lower = Math.min(...allVals) - 0.5;
+  const upper = Math.max(...allVals) + 0.5;
+  const mapY = (m) => -1.1 + ((m - lower) / Math.max(0.1, upper - lower)) * 2.5;
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0x94a3b8, 0.75));
+  const dir = new THREE.DirectionalLight(0x38bdf8, 1.15);
+  dir.position.set(6, 10, 7);
+  scene.add(dir);
+
+  // 48x48 contoured river valley mesh
+  const seg = 48;
+  const terrainGeo = new THREE.PlaneGeometry(10, 10, seg, seg);
+  terrainGeo.rotateX(-Math.PI / 2);
+  const pos = terrainGeo.attributes.position;
+  const colors = [];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const meander = Math.sin(z * 0.42) * 0.75;
+    const dist = Math.abs(x - meander);
+    const valley = -1.45 + Math.min(3.1, Math.pow(dist * 0.55, 1.55) * 1.45);
+    const ridge = Math.sin(x * 1.1) * Math.cos(z * 0.9) * 0.14;
+    const y = valley + (dist > 1.2 ? ridge : 0);
+    pos.setY(i, y);
+
+    const t = Math.min(1, Math.max(0, (y + 1.45) / 3.1));
+    const c = new THREE.Color().setRGB(0.06 + t * 0.14, 0.12 + t * 0.24, 0.20 + t * 0.20);
+    colors.push(c.r, c.g, c.b);
+  }
+  terrainGeo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  terrainGeo.computeVertexNormals();
+  const terrainMat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.85,
+    metalness: 0.12,
+    flatShading: true
+  });
+  scene.add(new THREE.Mesh(terrainGeo, terrainMat));
+
+  // Subtle contour wireframe overlay
+  const wireMat = new THREE.MeshBasicMaterial({color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.08});
+  scene.add(new THREE.Mesh(terrainGeo, wireMat));
+
+  // Animated translucent current water surface (48x48)
+  const waterY = mapY(frame.stage_m);
+  const waterGeo = new THREE.PlaneGeometry(9.6, 9.6, seg, seg);
+  waterGeo.rotateX(-Math.PI / 2);
+  const waterMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0ea5e9,
+    transparent: true,
+    opacity: 0.62,
+    roughness: 0.18,
+    metalness: 0.1
+  });
+  const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+  waterMesh.position.y = waterY;
+  scene.add(waterMesh);
+
+  // +3h projected stage plane
+  if (proj3h != null) {
+    const projGeo = new THREE.PlaneGeometry(9.6, 9.6, 12, 12);
+    projGeo.rotateX(-Math.PI / 2);
+    const projMesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({
+      color: 0xa78bfa,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.28
+    }));
+    projMesh.position.y = mapY(proj3h);
+    scene.add(projMesh);
+  }
+
+  // Glowing horizontal threshold planes (Warning, Danger, FRL)
+  const threshHex = {Warning: 0xfbbf24, Danger: 0xf87171, FRL: 0x34d399};
+  levels.forEach(([name, val]) => {
+    const ty = mapY(val);
+    const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(9.7, 0.01, 9.7));
+    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({
+      color: threshHex[name] || 0x38bdf8,
+      transparent: true,
+      opacity: 0.85
+    }));
+    line.position.y = ty;
+    scene.add(line);
+  });
+
+  // Spherical orbit + scroll-to-zoom controls
+  let theta = 0.72, phi = 1.05, radius = 11.2;
+  let dragging = false, lastX = 0, lastY = 0;
+  const updateCam = () => {
+    camera.position.set(
+      radius * Math.sin(phi) * Math.sin(theta),
+      radius * Math.cos(phi) + 0.4,
+      radius * Math.sin(phi) * Math.cos(theta)
+    );
+    camera.lookAt(0, -0.1, 0);
+  };
+  updateCam();
+
+  const canvas = renderer.domElement;
+  canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    theta -= (e.clientX - lastX) * 0.008;
+    phi = Math.max(0.35, Math.min(1.42, phi - (e.clientY - lastY) * 0.008));
+    lastX = e.clientX;
+    lastY = e.clientY;
+    updateCam();
+  });
+  canvas.addEventListener("pointerup", () => { dragging = false; });
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    radius = Math.max(6.2, Math.min(18.0, radius + e.deltaY * 0.008));
+    updateCam();
+  }, {passive: false});
+
+  const hud = document.createElement("div");
+  hud.className = "three-hud";
+  hud.innerHTML = `<span>Stage: ${format(frame.stage_m, 3)} m${proj3h != null ? ` · +3h: ${format(proj3h, 3)} m` : ""}</span><span>Drag to orbit · Scroll to zoom</span>`;
+  container.appendChild(hud);
+
+  const resizeObserver = new ResizeObserver(() => {
+    if (!container.clientWidth || !container.clientHeight) return;
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+  resizeObserver.observe(container);
+
+  const wPos = waterGeo.attributes.position;
+  const animate = (time) => {
+    const t = time * 0.0018;
+    for (let i = 0; i < wPos.count; i++) {
+      const wx = wPos.getX(i);
+      const wz = wPos.getZ(i);
+      wPos.setY(i, Math.sin(wx * 1.4 + t) * 0.035 + Math.cos(wz * 1.2 - t * 0.9) * 0.025);
+    }
+    wPos.needsUpdate = true;
+    renderer.render(scene, camera);
+    if (threeState) threeState.raf = requestAnimationFrame(animate);
+  };
+  threeState = {renderer, resizeObserver, raf: 0};
+  threeState.raf = requestAnimationFrame(animate);
+  return true;
 }
 
 function hydrograph(frame, id) {
@@ -96,8 +285,45 @@ function forecasts(frame) {
     const versus = values && baseline ? (values[i]-baseline[i])*1000 : null;
     return `<div class="forecast">${h}<strong>${values ? format(values[i],3)+" m" : "Blocked"}</strong>
       <p>Net dH ${delta == null ? "Unavailable" : (delta >= 0 ? "+" : "")+format(delta,1)+" mm"}</p>
-      <p>gamma_t ${format(frame.gamma)}</p><p>vs M01 ${versus == null ? "?" : format(versus,1)+" mm"}</p></div>`;
+      <p>gamma_t ${format(frame.gamma)}</p><p>vs M01 ${versus == null ? "—" : (versus >= 0 ? "+" : "") + format(versus,1)+" mm"}</p></div>`;
   }).join("")}</div>`;
+}
+
+function renderAlertBanner(frame, station) {
+  const warning = station.thresholds_m_msl?.Warning;
+  const danger = station.thresholds_m_msl?.Danger;
+  const projected = frame.predictions_m["CREST-M08"];
+  const stale = frame.status === "STALE" || frame.telemetry_age_hours > 3.0;
+  let cls = "alert-normal", state = "NORMAL", detail = "Channel within nominal operating envelope.";
+  if (stale) {
+    cls = "alert-stale";
+    state = "STALE TELEMETRY LOCK";
+    detail = `Telemetry age ${format(frame.telemetry_age_hours, 1)}h exceeds 3.0h operational freshness gate.`;
+  } else if (danger != null && (frame.stage_m >= danger || (projected && projected[2] >= danger))) {
+    cls = "alert-danger";
+    state = "DANGER THRESHOLD";
+    detail = `Stage ${frame.stage_m >= danger ? "exceeds" : "projected to exceed"} Danger datum (${format(danger)} m MSL).`;
+  } else if (frame.status === "SURGE" || (warning != null && frame.stage_m >= warning)) {
+    cls = "alert-watch";
+    state = "SURGE WATCH";
+    detail = warning != null && frame.stage_m >= warning
+      ? `Stage above Warning datum (${format(warning)} m MSL).`
+      : "Active rising-limb surge gate open for CREST-M08 extrapolation.";
+  }
+
+  const margin = danger == null ? "Danger datum unavailable" : `${format((danger - frame.stage_m) * 1000, 1)} mm to danger`;
+  const gammaLabel = frame.status === "RESERVOIR_LOCK" || station.regime === "RESERVOIR"
+    ? "0.00 reservoir lock"
+    : frame.gamma >= 0.5
+      ? `${format(frame.gamma)} surge boost`
+      : frame.gamma > 0
+        ? `${format(frame.gamma)} crest brake`
+        : `${format(frame.gamma)} persistence`;
+
+  const banner = $("alert-banner");
+  banner.className = `alert-banner ${cls}`;
+  banner.innerHTML = `<div class="alert-banner-left"><span class="alert-pill">${state}</span><span>${escape(detail)}</span></div>
+    <div class="alert-banner-meta"><span>Margin: ${escape(margin)}</span><span>gamma_t: ${escape(gammaLabel)}</span></div>`;
 }
 
 function current() {
@@ -110,6 +336,8 @@ function renderLive() {
   if (!station.scenarios[preset]) preset = "Peak Surge";
   const frame = current();
   $("presets").innerHTML = Object.keys(station.scenarios).map((name) => `<button data-preset="${escape(name)}" aria-pressed="${name === preset}">${escape(name)}</button>`).join("");
+  renderAlertBanner(frame, station);
+
   const danger = station.thresholds_m_msl.Danger;
   const projected = frame.predictions_m["CREST-M08"];
   $("kpis").innerHTML = [
@@ -118,16 +346,45 @@ function renderLive() {
     ["+3h projected stage", projected ? format(projected[2],3)+" m" : "Blocked", "Historical forecast origin"],
     ["Telemetry freshness", "Historical archive", frame.timestamp+" IST"]
   ].map(([title,value,note]) => `<article class="card"><h3>${title}</h3><strong>${value}</strong><p>${note}</p></article>`).join("");
-  $("monitor").innerHTML = `<div class="grid">${panel("River channel cross-section", channel(frame, station), `<span class="metric">${format(frame.stage_m,3)} m</span>`)}
+
+  const toggle = `<div class="channel-header-actions">
+    <div class="channel-toggle" role="group" aria-label="Channel view mode">
+      <button type="button" data-cview="3d" aria-pressed="${channelView === "3d"}">3D Basin Channel</button>
+      <button type="button" data-cview="2d" aria-pressed="${channelView === "2d"}">2D Cross-Section</button>
+    </div>
+    <span class="metric">${format(frame.stage_m,3)} m</span>
+  </div>`;
+  const channelBody = channelView === "3d"
+    ? `<div id="three-channel" class="three-stage-wrap"></div>`
+    : channel(frame, station);
+
+  $("monitor").innerHTML = `<div class="grid">${panel("River channel visualization", channelBody, toggle)}
     ${panel("Stage hydrograph", hydrograph(frame, "live-chart"), `<span class="${frame.status === "STALE" ? "blocked" : "good"}">${labels[frame.status]}</span>`)}</div>
     <div class="grid equal">${panel("Pre-gate diagnostics", diagnostics(frame), `<span class="muted">${frame.telemetry_age_hours}h telemetry age</span>`)}
     ${panel("CREST-M08 forecast", forecasts(frame), `<span class="muted">${station.reach}</span>`)}</div>`;
-  const water = $("water-layer");
-  const depth = water.getBBox().height;
-  if (depth > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches && water.animate) {
-    water.animate([{transform: `scaleY(${previousWater ? previousWater / depth : .65})`}, {transform:"scaleY(1)"}], {duration: 430, easing: "ease-out"});
+
+  $("monitor").querySelectorAll("[data-cview]").forEach((btn) => {
+    btn.onclick = () => {
+      channelView = btn.dataset.cview;
+      renderLive();
+    };
+  });
+
+  if (channelView === "3d") {
+    const mounted = mountThreeChannel($("three-channel"), frame, station);
+    if (!mounted) {
+      channelView = "2d";
+      renderLive();
+    }
+  } else {
+    disposeThree();
+    const water = $("water-layer");
+    const depth = water?.getBBox().height || 0;
+    if (depth > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches && water.animate) {
+      water.animate([{transform: `scaleY(${previousWater ? previousWater / depth : .65})`}, {transform:"scaleY(1)"}], {duration: 430, easing: "ease-out"});
+    }
+    previousWater = depth;
   }
-  previousWater = depth;
 }
 
 function renderReplay() {
@@ -167,6 +424,47 @@ function startReplay() {
   }, 1000 / parseInt($("speed").value, 10));
 }
 
+function renderBasinChart() {
+  const entries = Object.entries(data.benchmark.basins);
+  const maxMae = Math.max(...entries.flatMap(([, b]) => models.map((m) => b[m][chartHorizon].mae_mm || 0)), 1);
+  const y = (v) => 176 - (v / maxMae) * 140;
+  const hBtns = horizons.map((h) => `<button type="button" data-ch="${h}" aria-pressed="${h === chartHorizon}">${h}</button>`).join("");
+  const grid = Array.from({length: 5}, (_, i) => {
+    const val = (maxMae * i) / 4;
+    return `<line x1="56" x2="760" y1="${y(val)}" y2="${y(val)}" stroke="var(--border-default)"/><text x="50" y="${y(val)+4}" text-anchor="end">${format(val, 1)}</text>`;
+  }).join("");
+
+  const groups = entries.map(([name, b], gi) => {
+    const gx = 92 + gi * 170;
+    const m01 = b.M01[chartHorizon].mae_mm;
+    const m08 = b["CREST-M08"][chartHorizon].mae_mm;
+    const deltaPct = m01 ? ((m08 / m01 - 1) * 100) : 0;
+    const bars = models.map((m, mi) => {
+      const val = b[m][chartHorizon].mae_mm || 0;
+      const bx = gx + mi * 34;
+      const top = y(val);
+      return `<rect x="${bx}" y="${top}" width="26" height="${Math.max(2, 176 - top)}" rx="3" fill="${hexColor[m]}" opacity="0.9"/>
+        <text x="${bx+13}" y="${top-5}" text-anchor="middle" style="font-size:10px;fill:var(--text-secondary)">${format(val, 1)}</text>`;
+    }).join("");
+    const badgeColor = deltaPct <= -5 ? "#34d399" : deltaPct === 0 ? "#94a3b8" : "#38bdf8";
+    return `${bars}
+      <text x="${gx+47}" y="196" text-anchor="middle" style="fill:var(--text-primary);font-weight:600">${escape(name)}</text>
+      <text x="${gx+47}" y="211" text-anchor="middle" style="fill:${badgeColor};font-size:10.5px">${deltaPct > 0 ? "+" : ""}${format(deltaPct, 1)}% vs M01</text>`;
+  }).join("");
+
+  $("basin-chart").innerHTML = panel(
+    `Basin MAE comparison (${chartHorizon})`,
+    `<svg viewBox="0 0 780 225" class="basin-bar-chart" role="img" aria-label="Grouped MAE bar chart per basin">
+      ${grid}${groups}
+    </svg>
+    <div class="legend">${models.map((m) => `<span><i style="color:${color[m]}"></i>${m}</span>`).join("")}</div>`,
+    `<div class="pills" role="group" aria-label="Chart horizon">${hBtns}</div>`
+  );
+  $("basin-chart").querySelectorAll("[data-ch]").forEach((btn) => {
+    btn.onclick = () => { chartHorizon = btn.dataset.ch; renderBasinChart(); };
+  });
+}
+
 function metricTable(metrics) {
   return table(["Model", "Horizon", "Pairs", "MAE · mm", "vs M01", "Roll-over N", "Roll-over MAE · mm"], models.flatMap((model) =>
     horizons.map((h) => {
@@ -181,6 +479,7 @@ function metricTable(metrics) {
 function renderResults(filter = "All basins") {
   $("cohorts").innerHTML = ["All basins", ...Object.keys(data.benchmark.vishnupuri_cohorts)].map((name) =>
     `<button data-cohort="${escape(name)}" aria-pressed="${name === filter}">${escape(name)}</button>`).join("");
+  renderBasinChart();
   if (filter === "All basins") {
     $("results").innerHTML = Object.entries(data.benchmark.basins).map(([name, metrics]) => panel(escape(name), metricTable(metrics))).join("");
   } else {
@@ -196,22 +495,40 @@ function renderPoster() {
     row(escape(model.replace("F. XGBoost", "G. XGBoost")), horizons.map((h) => format(evaluation.horizons[h].models[model]?.mae_m * 1000, 1)))));
 }
 
+function renderTopoPopover() {
+  const name = selectedTopoStation || Object.keys(data.stations)[0];
+  const s = data.stations[name];
+  const sc = s.scenarios["Peak Surge"] || Object.values(s.scenarios)[0];
+  const thresholds = Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m`).join(" · ") || "Reference thresholds unavailable";
+  $("topo-popover").innerHTML = `<div class="topo-popover">
+    <div><strong>${escape(name)}</strong> <span class="muted">(${escape(s.basin)} · ${escape(s.regime)})</span>
+      <p class="muted">Peak Surge: ${format(sc.stage_m, 3)} m · gamma_t ${format(sc.gamma)} · ${escape(thresholds)}</p>
+    </div>
+    <button type="button" data-load="${escape(name)}">Load in Live Monitor</button>
+  </div>`;
+}
+
 function renderStations() {
   const groups = Object.entries(data.benchmark.basins);
-  $("routing").innerHTML = `<svg viewBox="0 0 900 280" aria-label="Four Maharashtra basin routing schematic">
+  $("routing").innerHTML = `<svg viewBox="0 0 900 280" aria-label="Maharashtra Multi-Basin Topological Map">
     <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--stage-observed)"/></marker></defs>
     ${groups.map(([name], i) => {
       const y = 12 + 65 * i, nodes = Object.keys(data.stations).filter((s) => data.stations[s].basin === name);
       const selected = name === basin;
       return `<g tabindex="0" role="button" aria-label="${name} stations" aria-pressed="${selected}" data-basin="${name}">
-        <rect x="10" y="${y}" width="880" height="55" rx="7" fill="${selected ? "var(--bg-muted)" : "var(--bg-surface)"}" stroke="${selected ? "var(--stage-observed)" : "var(--border-default)"}"/>
+        <rect x="10" y="${y}" width="880" height="55" rx="7" fill="${selected ? "var(--bg-muted)" : "rgba(15, 23, 42, 0.55)"}" stroke="${selected ? "var(--stage-observed)" : "var(--border-default)"}"/>
         <text x="26" y="${y+33}" style="fill:var(--stage-observed);font-weight:bold">${name.toUpperCase()}</text>
         ${nodes.map((node,j) => {
           const x = 170 + j * 235;
-          return `${j ? `<line class="flow-pulse" x1="${x-70}" x2="${x-9}" y1="${y+27}" y2="${y+27}" stroke="var(--stage-observed)" marker-end="url(#arrow)"/>` : ""}
-            <rect x="${x}" y="${y+11}" width="164" height="32" rx="4" fill="var(--bg-subtle)"/><text x="${x+82}" y="${y+32}" text-anchor="middle" style="fill:var(--text-primary)">${escape(node)}</text>`;
+          const activeNode = node === selectedTopoStation;
+          return `${j ? `<line class="flow-pulse" x1="${x-70}" x2="${x-9}" y1="${y+27}" y2="${y+27}" stroke="var(--stage-observed)" stroke-width="2" marker-end="url(#arrow)"/>` : ""}
+            <g class="topo-node" data-station-node="${escape(node)}">
+              <rect x="${x}" y="${y+11}" width="164" height="32" rx="5" fill="${activeNode ? "rgba(56, 189, 248, 0.22)" : "var(--bg-subtle)"}" stroke="${activeNode ? "var(--stage-observed)" : "var(--border-default)"}"/>
+              <text x="${x+82}" y="${y+32}" text-anchor="middle" style="fill:var(--text-primary)">${escape(node)}</text>
+            </g>`;
         }).join("")}</g>`;
     }).join("")}</svg>`;
+  renderTopoPopover();
   $("station-cards").innerHTML = Object.entries(data.stations).filter(([, s]) => !basin || s.basin === basin).map(([name, s]) =>
     `<article class="card"><h3>${escape(name)}</h3><p>${s.basin} · ${s.regime} · ${s.reach}</p><p>${Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m MSL`).join(" · ") || "Reference thresholds unavailable"}</p><button data-load="${escape(name)}">Load in Live Monitor</button></article>`).join("");
 }
@@ -244,6 +561,7 @@ async function init() {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   data = await response.json();
   $("station").innerHTML = Object.keys(data.stations).map((name) => `<option>${escape(name)}</option>`).join("");
+  selectedTopoStation = Object.keys(data.stations)[0];
   $("station").onchange = () => {
     renderLive();
     renderReplay();
@@ -277,6 +595,12 @@ async function init() {
   $("poster-select").innerHTML = Object.keys(data.poster).map((name) => `<option value="${escape(name)}">${escape(name.replaceAll("_", " "))}</option>`).join("");
   $("poster-select").onchange = renderPoster;
   const chooseBasin = (event) => {
+    const node = event.target.closest("[data-station-node]")?.dataset.stationNode;
+    if (node) {
+      selectedTopoStation = node;
+      renderStations();
+      return;
+    }
     const name = event.target.closest("[data-basin]")?.dataset.basin;
     if (name) { basin = basin === name ? "" : name; renderStations(); $("routing").querySelector(`[data-basin="${name}"]`)?.focus(); }
   };
@@ -284,7 +608,7 @@ async function init() {
   $("routing").onkeydown = (event) => {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseBasin(event); }
   };
-  $("station-cards").onclick = (event) => {
+  const loadStation = (event) => {
     const name = event.target.closest("button")?.dataset.load;
     if (name) {
       $("station").value = name;
@@ -293,6 +617,8 @@ async function init() {
       $("station").focus();
     }
   };
+  $("station-cards").onclick = loadStation;
+  $("topo-popover").onclick = loadStation;
   const tabs = [...$("tabs").querySelectorAll("[role=tab]")];
   tabs.forEach((button, index) => {
     button.onclick = () => tab(button.getAttribute("aria-controls"));
@@ -336,7 +662,7 @@ document.addEventListener("pointermove", (event) => {
   const readings = [["Observed (WRD/NWDP)",observed],...models.map(model =>
     [model,index === 11 ? frame.stage_m : offset > 0 ? frame.predictions_m[model]?.[offset-1] : null])];
   tooltip.innerHTML = `<strong>${exact} IST</strong>` + readings.map(([label,value]) =>
-    `<div>${label} ? ${value == null ? "Unavailable" : format(value,3)+" m / "+format((value-frame.stage_m)*1000,1)+" mm ?"}</div>`).join("");
+    `<div>${label}: ${value == null ? "Unavailable" : format(value,3)+" m / "+format((value-frame.stage_m)*1000,1)+" mm"}</div>`).join("");
   tooltip.hidden = false;
   tooltip.style.left = Math.max(8,Math.min(event.clientX+14,innerWidth-tooltip.offsetWidth-8))+"px";
   tooltip.style.top = Math.max(8,Math.min(event.clientY+14,innerHeight-tooltip.offsetHeight-8))+"px";
