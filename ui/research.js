@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const models = ["M01", "CREST-M07", "CREST-M08"];
 const horizons = ["+1h", "+2h", "+3h"];
-const color = {M01: "#ffcb75", "CREST-M07": "#ccf477", "CREST-M08": "#58e3ef"};
+const color = {M01: "var(--forecast-pers)", "CREST-M07": "var(--forecast-ridge)", "CREST-M08": "var(--stage-observed)"};
 const dash = {M01: "2 5", "CREST-M07": "8 5", "CREST-M08": ""};
 const labels = {SURGE: "Trend gate open", PERSISTENCE: "Persistence", RESERVOIR_LOCK: "Reservoir lock", STALE: "STALE TELEMETRY BLOCKED (>3.0h)"};
 const format = (value, digits = 2) => value == null ? "—" : Number(value).toFixed(digits);
@@ -40,15 +40,15 @@ function channel(frame, station) {
   const surface = y(stage);
   const left = 44 + (surface - 30) * .55;
   const right = 322 - (surface - 30) * .55;
-  const datumColors = {Warning: "#ffcb75", Danger: "#ff8d8d", FRL: "#ccf477"};
+  const datumColors = {Warning: "var(--rain-imd)", Danger: "var(--red)", FRL: "var(--forecast-pers)"};
   const datum = levels.map(([name, value]) => `<line x1="39" x2="348" y1="${y(value)}" y2="${y(value)}" stroke="${datumColors[name]}" stroke-dasharray="5 5"/><text x="354" y="${y(value) + 4}" style="fill:${datumColors[name]}">${name} ${format(value)}</text>`).join("");
-  const grid = Array.from({length: 6}, (_, i) => `<line x1="38" x2="349" y1="${30 + i * 35}" y2="${30 + i * 35}" stroke="#2a3c51"/>`).join("");
+  const grid = Array.from({length: 6}, (_, i) => `<line x1="38" x2="349" y1="${30 + i * 35}" y2="${30 + i * 35}" stroke="var(--border-default)"/>`).join("");
   return `<svg viewBox="0 0 485 236" role="img" aria-label="Trapezoidal channel at ${format(stage,3)} meters">
-    <defs><linearGradient id="water-fill" x2="0" y2="1"><stop stop-color="#397f9f"/><stop offset="1" stop-color="#1c405d"/></linearGradient></defs>
-    <path d="M38 26H349V208H38Z" fill="#0c1826"/>${grid}
-    <path d="M38 30H44L141 206H225L322 30H349V219H38Z" fill="#233747"/>
-    <g id="water-layer"><path class="water" d="M${left} ${surface}H${right}L225 206H141Z" fill="url(#water-fill)"/><path d="M${left} ${surface}H${right}" stroke="#58e3ef" stroke-width="2"/></g>
-    <path d="M38 30H44L141 206H225L322 30H349" fill="none" stroke="#879fb3" stroke-width="2"/>${datum}
+    <defs><linearGradient id="water-fill" x2="0" y2="1"><stop stop-color="var(--rain-satellite)"/><stop offset="1" stop-color="var(--stage-observed)"/></linearGradient></defs>
+    <path d="M38 26H349V208H38Z" fill="var(--bg-canvas)"/>${grid}
+    <path d="M38 30H44L141 206H225L322 30H349V219H38Z" fill="var(--bg-muted)"/>
+    <g id="water-layer"><path class="water" d="M${left} ${surface}H${right}L225 206H141Z" fill="url(#water-fill)"/><path d="M${left} ${surface}H${right}" stroke="var(--stage-observed)" stroke-width="2"/></g>
+    <path d="M38 30H44L141 206H225L322 30H349" fill="none" stroke="var(--text-muted)" stroke-width="2"/>${datum}
     <text x="39" y="232">CHANNEL SECTION</text><text x="348" y="232" text-anchor="end">STAGE · m</text>
   </svg>`;
 }
@@ -63,7 +63,7 @@ function hydrograph(frame, id) {
   const points = (series, offset) => series.map((v, i) => `${x(i + offset)},${y(v)}`).join(" ");
   const axes = Array.from({length: 5}, (_, i) => {
     const tick = hi - i * (hi - lo) / 4;
-    return `<line x1="64" x2="512" y1="${y(tick)}" y2="${y(tick)}" stroke="#2a3c51"/><text x="59" y="${y(tick) + 4}" text-anchor="end">${format(tick,3)}</text>`;
+    return `<line x1="64" x2="512" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--border-default)"/><text x="59" y="${y(tick) + 4}" text-anchor="end">${format(tick,3)}</text>`;
   }).join("");
   const ticks = [0, 3, 7, 11, 12, 13, 14].map((i) => `<text x="${x(i)}" y="197" text-anchor="middle">${i === 11 ? "t" : (i > 11 ? "+" : "") + (i - 11) + "h"}</text>`).join("");
   const lines = [...models].reverse().map((model) => {
@@ -71,11 +71,11 @@ function hydrograph(frame, id) {
     return series ? `<polyline points="${points([stage, ...series], 11)}" fill="none" stroke="${color[model]}" stroke-width="2.7" stroke-dasharray="${dash[model]}"/>` : "";
   }).join("");
   return `<svg data-chart="${id}" viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of measured stage and three-hour model forecasts in meters</title>
-    <rect x="${x(11)}" y="26" width="96" height="146" fill="#153141"/>${axes}
-    <line x1="${x(11)}" x2="${x(11)}" y1="26" y2="174" stroke="#63849b"/>
-    <polyline points="${points(history, 0)}" fill="none" stroke="#e9f4ff" stroke-width="2.2"/>
-    ${lines}<circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="#e9f4ff"/>${ticks}<line class="crosshair" x1="64" x2="64" y1="26" y2="174" visibility="hidden"/></svg>
-    <div class="legend"><span><i style="color:#e9f4ff"></i>Observed (WRD/NWDP)</span>${models.map((model) => `<span><i class="${model.replace("CREST-", "")}" style="color:${color[model]}"></i>${model}</span>`).join("")}</div>`;
+    <rect x="${x(11)}" y="26" width="96" height="146" fill="var(--bg-subtle)"/>${axes}
+    <line x1="${x(11)}" x2="${x(11)}" y1="26" y2="174" stroke="var(--stage-future-ref)"/>
+    <polyline points="${points(history, 0)}" fill="none" stroke="var(--stage-observed)" stroke-width="2.2"/>
+    ${lines}<circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="var(--stage-observed)"/>${ticks}<line class="crosshair" x1="64" x2="64" y1="26" y2="174" visibility="hidden"/></svg>
+    <div class="legend"><span><i style="color:var(--stage-observed)"></i>Observed (WRD/NWDP)</span>${models.map((model) => `<span><i class="${model.replace("CREST-", "")}" style="color:${color[model]}"></i>${model}</span>`).join("")}</div>`;
 }
 
 function diagnostics(frame) {
@@ -95,7 +95,7 @@ function forecasts(frame) {
     const baseline = frame.predictions_m.M01;
     const versus = values && baseline ? (values[i]-baseline[i])*1000 : null;
     return `<div class="forecast">${h}<strong>${values ? format(values[i],3)+" m" : "Blocked"}</strong>
-      <p>Net ? ${delta == null ? "?" : (delta >= 0 ? "+" : "")+format(delta,1)+" mm"}</p>
+      <p>Net dH ${delta == null ? "Unavailable" : (delta >= 0 ? "+" : "")+format(delta,1)+" mm"}</p>
       <p>gamma_t ${format(frame.gamma)}</p><p>vs M01 ${versus == null ? "?" : format(versus,1)+" mm"}</p></div>`;
   }).join("")}</div>`;
 }
@@ -199,17 +199,17 @@ function renderPoster() {
 function renderStations() {
   const groups = Object.entries(data.benchmark.basins);
   $("routing").innerHTML = `<svg viewBox="0 0 900 280" aria-label="Four Maharashtra basin routing schematic">
-    <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#58e3ef"/></marker></defs>
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--stage-observed)"/></marker></defs>
     ${groups.map(([name], i) => {
       const y = 12 + 65 * i, nodes = Object.keys(data.stations).filter((s) => data.stations[s].basin === name);
       const selected = name === basin;
       return `<g tabindex="0" role="button" aria-label="${name} stations" aria-pressed="${selected}" data-basin="${name}">
-        <rect x="10" y="${y}" width="880" height="55" rx="7" fill="${selected ? "#153841" : "#101b29"}" stroke="${selected ? "#58e3ef" : "#2a3c51"}"/>
-        <text x="26" y="${y+33}" style="fill:#58e3ef;font-weight:bold">${name.toUpperCase()}</text>
+        <rect x="10" y="${y}" width="880" height="55" rx="7" fill="${selected ? "var(--bg-muted)" : "var(--bg-surface)"}" stroke="${selected ? "var(--stage-observed)" : "var(--border-default)"}"/>
+        <text x="26" y="${y+33}" style="fill:var(--stage-observed);font-weight:bold">${name.toUpperCase()}</text>
         ${nodes.map((node,j) => {
           const x = 170 + j * 235;
-          return `${j ? `<line class="flow-pulse" x1="${x-70}" x2="${x-9}" y1="${y+27}" y2="${y+27}" stroke="#58e3ef" marker-end="url(#arrow)"/>` : ""}
-            <rect x="${x}" y="${y+11}" width="164" height="32" rx="4" fill="#1b3042"/><text x="${x+82}" y="${y+32}" text-anchor="middle" style="fill:#e9f4ff">${escape(node)}</text>`;
+          return `${j ? `<line class="flow-pulse" x1="${x-70}" x2="${x-9}" y1="${y+27}" y2="${y+27}" stroke="var(--stage-observed)" marker-end="url(#arrow)"/>` : ""}
+            <rect x="${x}" y="${y+11}" width="164" height="32" rx="4" fill="var(--bg-subtle)"/><text x="${x+82}" y="${y+32}" text-anchor="middle" style="fill:var(--text-primary)">${escape(node)}</text>`;
         }).join("")}</g>`;
     }).join("")}</svg>`;
   $("station-cards").innerHTML = Object.entries(data.stations).filter(([, s]) => !basin || s.basin === basin).map(([name, s]) =>

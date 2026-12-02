@@ -1,26 +1,33 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1320">
+  <meta name="theme-color" content="#f8fafc">
   <title>HydroNexus | Multi-Basin Stage Intelligence</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="research.css">
   <script defer src="research.js"></script>
 </head>
 <body>
-  <header class="mast">
-    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 14h8l6-8 7 18 5-10h6M4 26h7l5-5m8 10 6-5h6"/></svg><div><strong>Hydro<span>Nexus</span></strong><small>MULTI-BASIN STAGE INTELLIGENCE</small></div></div>
-    <div class="mast-meta"><span>MAHARASHTRA, IN</span><span>7 STATIONS / 4 BASINS</span></div>
-  </header>
-  <nav role="tablist" aria-label="Command center" id="tabs">
+  <header id="main-header">
+    <div class="header-brand">
+      <div class="brand-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12h20M2 12l5-5m-5 5 5 5M22 12l-5-5m5 5-5 5"/>
+        </svg>
+      </div>
+      <div><strong class="header-title">HydroNexus</strong><small class="header-subtitle">Multi-Basin Stage Intelligence</small></div>
+    </div>
+    <nav class="view-nav-group" role="tablist" aria-label="Command center" id="tabs">
     <button id="tab-live" role="tab" aria-controls="live" aria-selected="true">Live Monitoring</button>
     <button id="tab-replay" role="tab" aria-controls="replay" aria-selected="false" tabindex="-1">Forecast &amp; Replay</button>
     <button id="tab-research" role="tab" aria-controls="research" aria-selected="false" tabindex="-1">Research Results</button>
     <button id="tab-stations" role="tab" aria-controls="stations" aria-selected="false" tabindex="-1">Stations &amp; Basins</button>
     <button id="tab-quality" role="tab" aria-controls="quality" aria-selected="false" tabindex="-1">Data Quality &amp; Limits</button>
-  </nav>
+    </nav>
+    <span class="badge-prototype">7 stations / 4 basins</span>
+  </header>
   <main>
     <p id="load-status" role="status">Loading research bundle…</p>
     <section id="live" role="tabpanel" aria-labelledby="tab-live" hidden>
