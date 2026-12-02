@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8fafc">
+  <meta name="theme-color" content="#fafaf9">
   <title>HydroNexus | Multi-Basin Stage Intelligence</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="research.css?v=7">
+  <link rel="stylesheet" href="research.css?v=8">
   <script defer src="vendor/three.min.js"></script>
   <script defer src="research.js"></script>
 </head>
@@ -33,17 +33,17 @@
   <main>
     <p id="load-status" role="status">Loading research bundle…</p>
     <section id="live" role="tabpanel" aria-labelledby="tab-live" hidden>
-      <div class="page-head"><div><div class="eyebrow">STAGE OPERATIONS</div><h1>Live Monitoring</h1><p>Inspect station geometry, gate decisions, and three-hour stage forecasts.</p></div><span class="tag">HISTORICAL TELEMETRY</span></div>
+      <div class="page-head"><div><h1>Live Monitoring</h1><p>Inspect station geometry, gate decisions, and three-hour stage forecasts.</p></div><span class="tag">HISTORICAL TELEMETRY</span></div>
       <div id="alert-banner" class="alert-banner" role="status" aria-live="polite"></div>
-      <div id="kpis" class="cards"></div>
+      <div id="kpis" class="telemetry-strip"></div>
       <div class="control panel">
         <label>Monitoring station <select id="station"></select></label>
-        <div><div class="label">Scenario presets</div><div class="pills" id="presets"></div></div>
+        <div><div class="label">Scenario presets</div><div class="segmented-bar" id="presets" role="group" aria-label="Scenario presets"></div></div>
       </div>
       <div id="monitor"></div>
     </section>
     <section id="replay" role="tabpanel" aria-labelledby="tab-replay" hidden>
-      <div class="page-head"><div><div class="eyebrow">VISHNUPURI BARRAGE</div><h1>Forecast &amp; Replay</h1><p>Follow a 48-hour measured surge, crest and recession.</p></div><span class="tag">HISTORICAL EVENT REPLAY</span></div>
+      <div class="page-head"><div><h1>Forecast &amp; Replay</h1><p>Follow a 48-hour measured surge, crest and recession.</p></div><span class="tag">HISTORICAL EVENT REPLAY</span></div>
       <div class="panel replay-controls">
         <div class="flex"><button id="play">Play</button><label>Speed <select id="speed"><option>1x</option><option>2x</option><option>4x</option></select></label><output id="hour" for="timeline"></output></div>
         <label class="timeline">Replay hour <span id="phase-bands" aria-hidden="true"></span><input id="timeline" type="range" min="0" max="47" value="8"></label>
@@ -52,7 +52,7 @@
       <div id="replay-view"></div>
     </section>
     <section id="research" role="tabpanel" aria-labelledby="tab-research" hidden>
-      <div class="page-head"><div><div class="eyebrow">ARCHIVED TELEMETRY BENCHMARK</div><h1>Research Results</h1><p>Paired forecast errors across seven stations and three horizons.</p></div></div>
+      <div class="page-head"><div><h1>Research Results</h1><p>Paired forecast errors across seven stations and three horizons.</p></div></div>
       <div id="takeaway-banner" class="takeaway-banner"><strong>Key Takeaway:</strong> CREST-M08 achieves its largest accuracy gains (~15% lower error) in free-flowing alluvial channels like the Krishna basin during rising flood waves, while automatically locking to persistence at regulated reservoirs (Tapi &amp; Wainganga) where unmeasured gate releases dominate.</div>
       <div id="executive" class="panel callout"></div>
       <div id="cohorts" class="pills filters"></div>
@@ -61,12 +61,12 @@
       <article class="panel"><header><h2>Poster · Seven-model architecture comparison</h2><label>Evaluation <select id="poster-select"></select></label></header><div id="poster"></div></article>
     </section>
     <section id="stations" role="tabpanel" aria-labelledby="tab-stations" hidden>
-      <div class="page-head"><div><div class="eyebrow">MAHARASHTRA NETWORK</div><h1>Stations &amp; Basins</h1><p>Select a basin to inspect its stations and reference levels.</p></div></div>
+      <div class="page-head"><div><h1>Stations &amp; Basins</h1><p>Select a basin to inspect its stations and reference levels.</p></div></div>
       <article class="panel"><header><h2>Basin routing schematic</h2><span class="muted">Click a basin to filter or a station node to inspect telemetry</span></header><div id="routing" class="svg-scroll"></div><div id="topo-popover"></div></article>
       <div id="station-cards" class="cards"></div>
     </section>
     <section id="quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
-      <div class="page-head"><div><div class="eyebrow">OPERATIONAL SAFEGUARDS</div><h1>Data Quality &amp; Limits</h1><p>Inspect model routing boundaries and the source telemetry audit.</p></div></div>
+      <div class="page-head"><div><h1>Data Quality &amp; Limits</h1><p>Inspect model routing boundaries and the source telemetry audit.</p></div></div>
       <div id="freshness" class="panel callout"></div>
       <article class="panel"><header><h2>Physical failure boundary</h2></header><div class="table-wrap"><table><thead><tr><th>Regime</th><th>Decision boundary</th><th>Stage response</th></tr></thead><tbody>
         <tr><th>Alluvial channel</th><td>Fresh telemetry, rising trend gates, rainfall when available</td><td>Curvature-adaptive trend or persistence</td></tr>
@@ -82,9 +82,9 @@
       </details>
     </section>
     <section id="live-mosdac" role="tabpanel" aria-labelledby="tab-live-mosdac" hidden>
-      <div class="page-head"><div><div class="eyebrow">ISRO INSAT-3DS &amp; NWDP FEED</div><h1>Live MOSDAC &amp; Telemetry</h1><p>Real-time satellite rainfall, gauge observations, and 3.0-hour freshness-gated CREST-M08 forecasts.</p></div></div>
+      <div class="page-head"><div><h1>Live MOSDAC &amp; Telemetry</h1><p>Real-time satellite rainfall, gauge observations, and 3.0-hour freshness-gated CREST-M08 forecasts.</p></div></div>
       <div id="mosdac-sync-bar" class="panel sync-bar"></div>
-      <div id="mosdac-grid" class="cards"></div>
+      <div id="mosdac-grid" class="panel"></div>
     </section>
   </main>
   <footer>HYDRONEXUS <span>·</span> Stage forecasts +1h / +2h / +3h</footer>

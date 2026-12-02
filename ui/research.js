@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const models = ["M01", "CREST-M07", "CREST-M08"];
 const horizons = ["+1h", "+2h", "+3h"];
 const color = {M01: "var(--forecast-pers)", "CREST-M07": "var(--forecast-ridge)", "CREST-M08": "var(--stage-observed)"};
-const hexColor = {M01: "#15803d", "CREST-M07": "#6d28d9", "CREST-M08": "#1e40af"};
+const hexColor = {M01: "#15803d", "CREST-M07": "#4338ca", "CREST-M08": "#0f766e"};
 const dash = {M01: "2 5", "CREST-M07": "8 5", "CREST-M08": ""};
 const labels = {SURGE: "Trend gate open", PERSISTENCE: "Persistence", RESERVOIR_LOCK: "Reservoir lock", STALE: "STALE TELEMETRY BLOCKED (>3.0h)"};
 const format = (value, digits = 2) => value == null ? "—" : Number(value).toFixed(digits);
@@ -96,8 +96,8 @@ function mountThreeChannel(container, frame, station) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf1f5f9);
-  scene.fog = new THREE.Fog(0xf1f5f9, 14, 28);
+  scene.background = new THREE.Color(0xf5f5f4);
+  scene.fog = new THREE.Fog(0xf5f5f4, 14, 28);
   const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
 
   const levels = Object.entries(station.thresholds_m_msl || {});
@@ -149,16 +149,16 @@ function mountThreeChannel(container, frame, station) {
   const wireMat = new THREE.MeshBasicMaterial({color: 0x475569, wireframe: true, transparent: true, opacity: 0.14});
   scene.add(new THREE.Mesh(terrainGeo, wireMat));
 
-  // Animated translucent royal-blue water surface (48x48)
+  // Animated translucent hydro-teal water surface (48x48)
   const waterY = mapY(frame.stage_m);
   const waterGeo = new THREE.PlaneGeometry(9.6, 9.6, seg, seg);
   waterGeo.rotateX(-Math.PI / 2);
   const waterMat = new THREE.MeshPhysicalMaterial({
-    color: 0x2563eb,
+    color: 0x0f766e,
     transparent: true,
-    opacity: 0.65,
-    roughness: 0.2,
-    metalness: 0.08
+    opacity: 0.68,
+    roughness: 0.22,
+    metalness: 0.06
   });
   const waterMesh = new THREE.Mesh(waterGeo, waterMat);
   waterMesh.position.y = waterY;
@@ -169,7 +169,7 @@ function mountThreeChannel(container, frame, station) {
     const projGeo = new THREE.PlaneGeometry(9.6, 9.6, 12, 12);
     projGeo.rotateX(-Math.PI / 2);
     const projMesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({
-      color: 0x6d28d9,
+      color: 0x4338ca,
       wireframe: true,
       transparent: true,
       opacity: 0.36
@@ -179,7 +179,7 @@ function mountThreeChannel(container, frame, station) {
   }
 
   // Crisp horizontal threshold planes (Warning, Danger, FRL)
-  const threshHex = {Warning: 0xb45309, Danger: 0xb91c1c, FRL: 0x15803d};
+  const threshHex = {Warning: 0xb45309, Danger: 0x991b1b, FRL: 0x0f766e};
   levels.forEach(([name, val]) => {
     const ty = mapY(val);
     const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(9.7, 0.01, 9.7));
@@ -435,7 +435,7 @@ function renderXAI(frame, station) {
     const y = 18 + i * 36;
     const w = (Math.abs(val) / maxBar) * 115;
     const bx = val >= 0 ? zeroX : zeroX - w;
-    const fill = i === 3 ? "#1e40af" : val >= 0 ? "#15803d" : "#b91c1c";
+    const fill = i === 3 ? "#0f766e" : val >= 0 ? "#15803d" : "#991b1b";
     const pct = i === 3 ? 100 : (Math.abs(val) / totalAbs) * 100;
     return `<text x="6" y="${y + 13}" style="fill:var(--text-primary);font-size:11px">${escape(label)}</text>
       <rect x="${bx}" y="${y}" width="${Math.max(2, w)}" height="18" rx="3" fill="${fill}" opacity="0.88"/>
@@ -513,7 +513,7 @@ function renderLive() {
     ["Active regime gate", labels[frame.status], "Gamma "+format(frame.gamma), "Controls how strongly CREST-M08 projects current momentum"],
     ["+3h projected stage", projected ? format(projected[2],3)+" m" : "Blocked", "3-hour CREST-M08 forecast", "Baseline M01 assumes water level stays unchanged"],
     ["Telemetry freshness", "Historical archive", frame.timestamp+" IST", "Live mode locks automatically if sensor age exceeds 3.0h"]
-  ].map(([title,value,note,explain]) => `<article class="card"><h3>${title}</h3><strong>${value}</strong><p>${note}</p><p class="kpi-explain">${explain}</p></article>`).join("");
+  ].map(([title,value,note,explain]) => `<div class="telemetry-cell"><h3>${title}</h3><strong>${value}</strong><p>${note}</p><p class="kpi-explain">${explain}</p></div>`).join("");
 
   const toggle = `<div class="channel-header-actions">
     <div class="channel-toggle" role="group" aria-label="Channel view mode">
@@ -627,7 +627,7 @@ function renderBasinChart() {
       return `<rect x="${bx}" y="${top}" width="26" height="${Math.max(2, 176 - top)}" rx="3" fill="${hexColor[m]}" opacity="0.9"/>
         <text x="${bx+13}" y="${top-5}" text-anchor="middle" style="font-size:10px;fill:var(--text-secondary)">${format(val, 1)}</text>`;
     }).join("");
-    const badgeColor = deltaPct <= -5 ? "#15803d" : deltaPct === 0 ? "#64748b" : "#1e40af";
+    const badgeColor = deltaPct <= -5 ? "#0f766e" : deltaPct === 0 ? "#78716c" : "#4338ca";
     return `${bars}
       <text x="${gx+47}" y="196" text-anchor="middle" style="fill:var(--text-primary);font-weight:600">${escape(name)}</text>
       <text x="${gx+47}" y="211" text-anchor="middle" style="fill:${badgeColor};font-size:10.5px">${deltaPct > 0 ? "+" : ""}${format(deltaPct, 1)}% vs M01</text>`;
@@ -768,29 +768,38 @@ function renderLiveMosdac() {
     <button id="btn-poll-mosdac" class="btn-primary" type="button">Poll MOSDAC Now</button>`;
   $("btn-poll-mosdac").onclick = () => fetchLiveMosdac(true);
 
-  $("mosdac-grid").innerHTML = payload.stations.map((s) => {
-    const fc3 = s.forecast_m ? `${format(s.forecast_m[2], 3)} m` : "Locked (>3.0h)";
-    const marginTxt = s.margin_to_danger_mm == null ? "Normal (Baseline)" : `${format(s.margin_to_danger_mm, 1)} mm`;
-    const ageTxt = s.telemetry_age_label || formatAge(s.telemetry_age_hours);
-    const stale = s.gate_status === "STALE" || s.telemetry_age_hours > 3.0;
-    const pillCls = stale ? "offline" : "live";
-    return `<article class="card">
-      <div class="mosdac-card-head">
-        <div><h3>${escape(s.id)}</h3><span class="muted">${escape(s.basin)} · ${escape(s.regime)}</span></div>
-        <span class="status-badge ${pillCls}">γ=${format(s.gamma)} · ${escape(s.gate_status)}</span>
-      </div>
-      <div class="mosdac-kv">
-        <div><span>MOSDAC Rain</span><strong>${format(s.rain_mm_hr, 2)} mm/h</strong></div>
-        <div><span>24h Cumulative</span><strong>${format(s.rain_24h_mm, 1)} mm</strong></div>
-        <div><span>Current Stage</span><strong>${format(s.stage_m, 3)} m</strong></div>
-        <div><span>Danger Margin</span><strong>${marginTxt}</strong></div>
-        <div><span>CREST-M08 +3h</span><strong>${fc3}</strong></div>
-        <div><span>Telemetry Age</span><strong>${escape(ageTxt)}</strong></div>
-      </div>
-      <p class="kpi-explain">Observed: ${escape(s.timestamp_ist)}</p>
-      <button type="button" data-load-mosdac="${escape(s.id)}">Load in 3D &amp; XAI</button>
-    </article>`;
-  }).join("");
+  $("mosdac-grid").innerHTML = `<header><h2>7-Station Operational Status Table</h2><span class="muted">Live satellite rainfall &amp; CWC/NWDP telemetry · Right-aligned tabular readouts</span></header>
+    <div class="table-wrap"><table class="mosdac-table">
+      <thead><tr>
+        <th>Station</th>
+        <th>Basin / Regime</th>
+        <th class="num">MOSDAC Rain</th>
+        <th class="num">Observed Stage</th>
+        <th class="num">Danger Margin</th>
+        <th class="num">CREST-M08 +3h</th>
+        <th>Telemetry Age &amp; Gate</th>
+        <th>Action</th>
+      </tr></thead>
+      <tbody>
+        ${payload.stations.map((s) => {
+          const fc3 = s.forecast_m ? `${format(s.forecast_m[2], 3)} m` : "Locked (>3.0h)";
+          const marginTxt = s.margin_to_danger_mm == null ? "Normal (Baseline)" : `${format(s.margin_to_danger_mm, 1)} mm`;
+          const ageTxt = s.telemetry_age_label || formatAge(s.telemetry_age_hours);
+          const stale = s.gate_status === "STALE" || s.telemetry_age_hours > 3.0;
+          const pillCls = stale ? "offline" : "live";
+          return `<tr>
+            <th scope="row">${escape(s.id)}</th>
+            <td>${escape(s.basin)} · <span class="muted">${escape(s.regime)}</span></td>
+            <td class="num">${format(s.rain_mm_hr, 2)} mm/h <span class="muted">(${format(s.rain_24h_mm, 1)} 24h)</span></td>
+            <td class="num">${format(s.stage_m, 3)} m</td>
+            <td class="num">${escape(marginTxt)}</td>
+            <td class="num">${escape(fc3)}</td>
+            <td><span class="status-badge ${pillCls}">γ=${format(s.gamma)} · ${escape(s.gate_status)}</span> <span class="muted">${escape(ageTxt)}</span></td>
+            <td><button type="button" class="btn-inspect" data-load-mosdac="${escape(s.id)}">Inspect</button></td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>`;
 
   $("mosdac-grid").querySelectorAll("[data-load-mosdac]").forEach((btn) => {
     btn.onclick = () => {
