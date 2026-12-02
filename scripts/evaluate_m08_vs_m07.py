@@ -28,6 +28,11 @@ STATIONS: dict[str, tuple[str, Regime]] = {
     "Pauni Bridge": ("Wainganga", "ALLUVIAL"),
 }
 MODELS = ("M01", "CREST-M07", "CREST-M08")
+VISHNUPURI_COHORTS = {
+    "July Surge Inception": ("2026-07-30 00:00", "2026-07-31 05:00"),
+    "September Tranquil": ("2026-09-01 00:00", "2026-09-30 23:00"),
+    "Full Monsoon": ("2026-06-15 00:00", "2026-09-30 23:00"),
+}
 HOUR = timedelta(hours=1)
 IST = timezone(timedelta(hours=5, minutes=30))
 TIMES = ("timestamp_ist", "datetime", "dt", "timestamp", "Data Acquisition Time")
@@ -138,15 +143,20 @@ def unique_values(observations):
     }
 
 
-def evaluate(stage, rain, regime: Regime):
+def evaluate(stage, rain, regime: Regime, *, window: tuple[datetime, datetime] | None = None):
     m07, m08 = CrestM07Forecaster(), CrestM08Forecaster()
     errors = {model: {h: [] for h in HORIZONS} for model in MODELS}
     crest_errors = {model: {h: [] for h in HORIZONS} for model in MODELS}
     rain_origins = wet_origins = 0
     for t, current in sorted(stage.items()):
+        if window is not None and not window[0] <= t <= window[1]:
+            continue
         if t - HOUR not in stage or t - 3 * HOUR not in stage:
             continue
-        targets = {h: stage[t + h * HOUR] for h in HORIZONS if t + h * HOUR in stage}
+        targets = {
+            h: stage[t + h * HOUR] for h in HORIZONS
+            if t + h * HOUR in stage and (window is None or t + h * HOUR <= window[1])
+        }
         if not targets:
             continue
 
@@ -207,10 +217,30 @@ def print_table(label, metrics):
             print(f"| {model} | {horizon} | {row['n']} | {mae} | {row['rollover_n']} | {crest} |")
 
 
+def empty_errors():
+    return tuple({model: {h: [] for h in HORIZONS} for model in MODELS} for _ in range(2))
+
+
+def print_basin_table(basins):
+    print("\n### Four-basin comparison across available station archives\n")
+    print("| Basin | Model | Horizon | N | MAE (mm) | Roll-over N | Roll-over MAE (mm) |")
+    print("|---|---|---:|---:|---:|---:|---:|")
+    for basin, metrics in basins.items():
+        for model, horizons in metrics.items():
+            for horizon, row in horizons.items():
+                mae, crest = (
+                    "Unavailable" if row[key] is None else f"{row[key]:.3f}"
+                    for key in ("mae_mm", "rollover_mae_mm")
+                )
+                print(f"| {basin} | {model} | {horizon} | {row['n']} | {mae} | {row['rollover_n']} | {crest} |")
+
+
 def main():
     stages, rainfall, sources = discover(ROOT)
     stations = {}
-    pooled = [{model: {h: [] for h in HORIZONS} for model in MODELS} for _ in range(2)]
+    pooled = empty_errors()
+    basin_errors = {basin: empty_errors() for basin in dict.fromkeys(b for b, _ in STATIONS.values())}
+    cohorts = {}
     for name, (basin, regime) in STATIONS.items():
         stage = unique_values(stages[name])
         rain = unique_values(rainfall[name])
@@ -221,6 +251,8 @@ def main():
             "basin": basin,
             "regime": regime,
             "stage_samples": len(stage),
+            "first_sample_ist": min(stage).isoformat(sep=" ") if stage else None,
+            "last_sample_ist": max(stage).isoformat(sep=" ") if stage else None,
             "conflicting_stage_timestamps": len(stages[name]) - len(stage),
             "origins_with_rainfall": rain_origins,
             "origins_with_wet_gate_rainfall": wet_origins,
@@ -231,10 +263,23 @@ def main():
             print_table(f"{basin} / {name}", metrics)
         else:
             print(f"- {basin} / {name} has no eligible observation pairs.")
-        for overall, station_errors in zip(pooled, (errors, crest_errors)):
+        if name == "Vishnupuri Barrage":
+            for label, (start, end) in VISHNUPURI_COHORTS.items():
+                window = (datetime.fromisoformat(start), datetime.fromisoformat(end))
+                cohort_errors, cohort_crest, rain_count, wet_count = evaluate(stage, rain, regime, window=window)
+                cohorts[label] = {
+                    "start_ist": start,
+                    "end_ist": end,
+                    "origins_with_rainfall": rain_count,
+                    "origins_with_wet_gate_rainfall": wet_count,
+                    "metrics": summarize(cohort_errors, cohort_crest),
+                }
+                print_table(f"{name} / {label} ({start} through {end} IST)", cohorts[label]["metrics"])
+        for overall, basin_pool, station_errors in zip(pooled, basin_errors[basin], (errors, crest_errors)):
             for model in MODELS:
                 for h in HORIZONS:
                     overall[model][h].extend(station_errors[model][h])
+                    basin_pool[model][h].extend(station_errors[model][h])
     result = {
         "settings": {
             "rollover_definition": "H(t-1) < H(t) and H(t+1) <= H(t), used for scoring only",
@@ -243,8 +288,11 @@ def main():
             "reservoir_discharge_available": False,
         },
         "stations": stations,
+        "vishnupuri_cohorts": cohorts,
+        "basins": {basin: summarize(*pools) for basin, pools in basin_errors.items()},
         "pooled": summarize(*pooled),
     }
+    print_basin_table(result["basins"])
     print_table("Pooled across available stations", result["pooled"])
     output = ROOT / "river_forecasting/outputs/m08_benchmark_results.json"
     output.parent.mkdir(parents=True, exist_ok=True)

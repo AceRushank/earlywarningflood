@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const models = ["M01", "CREST-M07", "CREST-M08"];
 const horizons = ["+1h", "+2h", "+3h"];
 const color = {M01: "var(--forecast-pers)", "CREST-M07": "var(--forecast-ridge)", "CREST-M08": "var(--stage-observed)"};
-const hexColor = {M01: "#34d399", "CREST-M07": "#a78bfa", "CREST-M08": "#38bdf8"};
+const hexColor = {M01: "#15803d", "CREST-M07": "#6d28d9", "CREST-M08": "#1e40af"};
 const dash = {M01: "2 5", "CREST-M07": "8 5", "CREST-M08": ""};
 const labels = {SURGE: "Trend gate open", PERSISTENCE: "Persistence", RESERVOIR_LOCK: "Reservoir lock", STALE: "STALE TELEMETRY BLOCKED (>3.0h)"};
 const format = (value, digits = 2) => value == null ? "—" : Number(value).toFixed(digits);
@@ -88,6 +88,8 @@ function mountThreeChannel(container, frame, station) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf1f5f9);
+  scene.fog = new THREE.Fog(0xf1f5f9, 14, 28);
   const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
 
   const levels = Object.entries(station.thresholds_m_msl || {});
@@ -100,8 +102,8 @@ function mountThreeChannel(container, frame, station) {
   const mapY = (m) => -1.1 + ((m - lower) / Math.max(0.1, upper - lower)) * 2.5;
 
   // Lighting
-  scene.add(new THREE.AmbientLight(0x94a3b8, 0.75));
-  const dir = new THREE.DirectionalLight(0x38bdf8, 1.15);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const dir = new THREE.DirectionalLight(0xf8fafc, 0.85);
   dir.position.set(6, 10, 7);
   scene.add(dir);
 
@@ -122,33 +124,33 @@ function mountThreeChannel(container, frame, station) {
     pos.setY(i, y);
 
     const t = Math.min(1, Math.max(0, (y + 1.45) / 3.1));
-    const c = new THREE.Color().setRGB(0.06 + t * 0.14, 0.12 + t * 0.24, 0.20 + t * 0.20);
+    const c = new THREE.Color().setRGB(0.38 + t * 0.26, 0.44 + t * 0.25, 0.52 + t * 0.23);
     colors.push(c.r, c.g, c.b);
   }
   terrainGeo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   terrainGeo.computeVertexNormals();
   const terrainMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.85,
-    metalness: 0.12,
+    roughness: 0.88,
+    metalness: 0.05,
     flatShading: true
   });
   scene.add(new THREE.Mesh(terrainGeo, terrainMat));
 
   // Subtle contour wireframe overlay
-  const wireMat = new THREE.MeshBasicMaterial({color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.08});
+  const wireMat = new THREE.MeshBasicMaterial({color: 0x475569, wireframe: true, transparent: true, opacity: 0.14});
   scene.add(new THREE.Mesh(terrainGeo, wireMat));
 
-  // Animated translucent current water surface (48x48)
+  // Animated translucent royal-blue water surface (48x48)
   const waterY = mapY(frame.stage_m);
   const waterGeo = new THREE.PlaneGeometry(9.6, 9.6, seg, seg);
   waterGeo.rotateX(-Math.PI / 2);
   const waterMat = new THREE.MeshPhysicalMaterial({
-    color: 0x0ea5e9,
+    color: 0x2563eb,
     transparent: true,
-    opacity: 0.62,
-    roughness: 0.18,
-    metalness: 0.1
+    opacity: 0.65,
+    roughness: 0.2,
+    metalness: 0.08
   });
   const waterMesh = new THREE.Mesh(waterGeo, waterMat);
   waterMesh.position.y = waterY;
@@ -159,17 +161,17 @@ function mountThreeChannel(container, frame, station) {
     const projGeo = new THREE.PlaneGeometry(9.6, 9.6, 12, 12);
     projGeo.rotateX(-Math.PI / 2);
     const projMesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({
-      color: 0xa78bfa,
+      color: 0x6d28d9,
       wireframe: true,
       transparent: true,
-      opacity: 0.28
+      opacity: 0.36
     }));
     projMesh.position.y = mapY(proj3h);
     scene.add(projMesh);
   }
 
-  // Glowing horizontal threshold planes (Warning, Danger, FRL)
-  const threshHex = {Warning: 0xfbbf24, Danger: 0xf87171, FRL: 0x34d399};
+  // Crisp horizontal threshold planes (Warning, Danger, FRL)
+  const threshHex = {Warning: 0xb45309, Danger: 0xb91c1c, FRL: 0x15803d};
   levels.forEach(([name, val]) => {
     const ty = mapY(val);
     const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(9.7, 0.01, 9.7));
@@ -446,7 +448,7 @@ function renderBasinChart() {
       return `<rect x="${bx}" y="${top}" width="26" height="${Math.max(2, 176 - top)}" rx="3" fill="${hexColor[m]}" opacity="0.9"/>
         <text x="${bx+13}" y="${top-5}" text-anchor="middle" style="font-size:10px;fill:var(--text-secondary)">${format(val, 1)}</text>`;
     }).join("");
-    const badgeColor = deltaPct <= -5 ? "#34d399" : deltaPct === 0 ? "#94a3b8" : "#38bdf8";
+    const badgeColor = deltaPct <= -5 ? "#15803d" : deltaPct === 0 ? "#64748b" : "#1e40af";
     return `${bars}
       <text x="${gx+47}" y="196" text-anchor="middle" style="fill:var(--text-primary);font-weight:600">${escape(name)}</text>
       <text x="${gx+47}" y="211" text-anchor="middle" style="fill:${badgeColor};font-size:10.5px">${deltaPct > 0 ? "+" : ""}${format(deltaPct, 1)}% vs M01</text>`;
@@ -516,14 +518,14 @@ function renderStations() {
       const y = 12 + 65 * i, nodes = Object.keys(data.stations).filter((s) => data.stations[s].basin === name);
       const selected = name === basin;
       return `<g tabindex="0" role="button" aria-label="${name} stations" aria-pressed="${selected}" data-basin="${name}">
-        <rect x="10" y="${y}" width="880" height="55" rx="7" fill="${selected ? "var(--bg-muted)" : "rgba(15, 23, 42, 0.55)"}" stroke="${selected ? "var(--stage-observed)" : "var(--border-default)"}"/>
+        <rect x="10" y="${y}" width="880" height="55" rx="7" fill="${selected ? "var(--bg-muted)" : "var(--bg-surface)"}" stroke="${selected ? "var(--stage-observed)" : "var(--border-default)"}"/>
         <text x="26" y="${y+33}" style="fill:var(--stage-observed);font-weight:bold">${name.toUpperCase()}</text>
         ${nodes.map((node,j) => {
           const x = 170 + j * 235;
           const activeNode = node === selectedTopoStation;
           return `${j ? `<line class="flow-pulse" x1="${x-70}" x2="${x-9}" y1="${y+27}" y2="${y+27}" stroke="var(--stage-observed)" stroke-width="2" marker-end="url(#arrow)"/>` : ""}
             <g class="topo-node" data-station-node="${escape(node)}">
-              <rect x="${x}" y="${y+11}" width="164" height="32" rx="5" fill="${activeNode ? "rgba(56, 189, 248, 0.22)" : "var(--bg-subtle)"}" stroke="${activeNode ? "var(--stage-observed)" : "var(--border-default)"}"/>
+              <rect x="${x}" y="${y+11}" width="164" height="32" rx="5" fill="${activeNode ? "#eff6ff" : "var(--bg-subtle)"}" stroke="${activeNode ? "var(--stage-observed)" : "var(--border-default)"}"/>
               <text x="${x+82}" y="${y+32}" text-anchor="middle" style="fill:var(--text-primary)">${escape(node)}</text>
             </g>`;
         }).join("")}</g>`;
