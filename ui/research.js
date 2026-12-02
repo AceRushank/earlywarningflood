@@ -13,7 +13,7 @@ const table = (headers, rows) => `<div class="table-wrap"><table><thead><tr>${he
 const row = (label, values) => `<tr><th scope="row">${label}</th>${values.map((x) => `<td>${x}</td>`).join("")}</tr>`;
 const bar = (ratio, fill = "") => `<span class="bar" aria-hidden="true"><i style="width:${Math.min(100, Math.max(0, ratio * 100))}%;background-color:${fill}"></i></span>`;
 
-let data, timer, activeTab = "live", preset = "Rising Surge (+45 mm/h)", basin = "";
+let data, timer, activeTab = "live", preset = "Peak Surge", basin = "";
 let previousWater;
 
 function tab(target, focus = false) {
@@ -68,12 +68,12 @@ function hydrograph(frame, id) {
     const series = frame.predictions_m[model];
     return series ? `<polyline points="${points([stage, ...series], 11)}" fill="none" stroke="${color[model]}" stroke-width="2.7" stroke-dasharray="${dash[model]}"/>` : "";
   }).join("");
-  return `<svg viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of simulated stage and three-hour model forecasts in meters</title>
+  return `<svg viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of measured stage and three-hour model forecasts in meters</title>
     <rect x="${x(11)}" y="26" width="96" height="146" fill="#153141"/>${axes}
     <line x1="${x(11)}" x2="${x(11)}" y1="26" y2="174" stroke="#63849b"/>
     <polyline points="${points(history, 0)}" fill="none" stroke="#e9f4ff" stroke-width="2.2"/>
     ${lines}<circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="#e9f4ff"/>${ticks}</svg>
-    <div class="legend"><span><i style="color:#e9f4ff"></i>Observed (sim.)</span>${models.map((model) => `<span><i class="${model.replace("CREST-", "")}" style="color:${color[model]}"></i>${model}</span>`).join("")}</div>`;
+    <div class="legend"><span><i style="color:#e9f4ff"></i>Observed (WRD/NWDP)</span>${models.map((model) => `<span><i class="${model.replace("CREST-", "")}" style="color:${color[model]}"></i>${model}</span>`).join("")}</div>`;
 }
 
 function diagnostics(frame) {
@@ -97,9 +97,18 @@ function current() {
 
 function renderLive() {
   const station = data.stations[$("station").value];
-  if (preset === "Regulated Reservoir Lock" && station.regime !== "RESERVOIR") preset = "Rising Surge (+45 mm/h)";
+  if (preset === "Regulated Reservoir Lock" && station.regime !== "RESERVOIR") preset = "Peak Surge";
+  if (!station.scenarios[preset]) preset = "Peak Surge";
   const frame = current();
   $("presets").innerHTML = Object.keys(station.scenarios).map((name) => `<button data-preset="${escape(name)}" aria-pressed="${name === preset}">${escape(name)}</button>`).join("");
+  const danger = station.thresholds_m_msl.Danger;
+  const projected = frame.predictions_m["CREST-M08"];
+  $("kpis").innerHTML = [
+    ["Current stage", format(frame.stage_m,3)+" m", danger == null ? "Danger datum unavailable" : format((danger-frame.stage_m)*1000,1)+" mm to danger"],
+    ["Active regime gate", labels[frame.status], "Gamma "+format(frame.gamma)],
+    ["+3h projected stage", projected ? format(projected[2],3)+" m" : "Blocked", "Historical forecast origin"],
+    ["Telemetry freshness", "Historical archive", frame.timestamp+" IST"]
+  ].map(([title,value,note]) => `<article class="card"><h3>${title}</h3><strong>${value}</strong><p>${note}</p></article>`).join("");
   $("monitor").innerHTML = `<div class="grid">${panel("River channel cross-section", channel(frame, station), `<span class="metric">${format(frame.stage_m,3)} m</span>`)}
     ${panel("Stage hydrograph", hydrograph(frame, "live-chart"), `<span class="${frame.status === "STALE" ? "blocked" : "good"}">${labels[frame.status]}</span>`)}</div>
     <div class="grid equal">${panel("Pre-gate diagnostics", diagnostics(frame), `<span class="muted">${frame.telemetry_age_hours}h telemetry age</span>`)}
@@ -113,7 +122,7 @@ function renderLive() {
 }
 
 function renderReplay() {
-  const frame = data.replay.frames[Number($("timeline").value)];
+  const frame = data.stations[$("station").value].replay.frames[Number($("timeline").value)];
   $("hour").textContent = `t = ${String(frame.hour).padStart(2, "0")}h / 47h`;
   const limit = Math.max(1, ...Object.values(frame.residual_mm).flat().filter(Number.isFinite).map(Math.abs));
   const residuals = table(["Model", ...horizons], models.map((model) => row(model,
@@ -121,7 +130,7 @@ function renderReplay() {
       `${value > 0 ? "+" : ""}${format(value,1)} mm${bar(Math.abs(value) / limit, color[model])}`))));
   $("replay-view").innerHTML = `<div class="grid equal">${panel("Replay hydrograph", hydrograph(frame, "replay-chart"), `<span class="metric">${format(frame.stage_m,3)} m</span>`)}
     ${panel("Kinematic HUD", diagnostics(frame), `<span class="good">${labels[frame.status]}</span>`)}</div>
-    ${panel("Residual error comparison", residuals + '<p class="muted">Forecast minus synthetic stage at the target hour.</p>')}`;
+    ${panel("Residual error comparison", residuals + '<p class="muted">Forecast minus measured stage at the target hour.</p>')}`;
 }
 
 function stopReplay() {
@@ -167,7 +176,7 @@ function renderPoster() {
   const evaluation = data.poster[$("poster-select").value];
   const names = Object.keys(evaluation.horizons["+1h"].models);
   $("poster").innerHTML = table(["Architecture", ...horizons.map((h) => h + " MAE · mm")], names.map((model) =>
-    row(escape(model), horizons.map((h) => format(evaluation.horizons[h].models[model]?.mae_m * 1000, 1)))));
+    row(escape(model.replace("F. XGBoost", "G. XGBoost")), horizons.map((h) => format(evaluation.horizons[h].models[model]?.mae_m * 1000, 1)))));
 }
 
 function renderStations() {
@@ -218,7 +227,11 @@ async function init() {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   data = await response.json();
   $("station").innerHTML = Object.keys(data.stations).map((name) => `<option>${escape(name)}</option>`).join("");
-  $("station").onchange = renderLive;
+  $("station").onchange = () => {
+    renderLive();
+    renderReplay();
+    $("events").innerHTML = Object.entries(data.stations[$("station").value].replay.events).map(([name,hour]) => `<button data-hour="${hour}">${escape(name)}</button>`).join("");
+  };
   $("presets").onclick = (event) => {
     const name = event.target.closest("button")?.dataset.preset;
     if (!name) return;
@@ -230,7 +243,7 @@ async function init() {
   $("timeline").oninput = renderReplay;
   $("play").onclick = () => timer ? stopReplay() : startReplay();
   $("speed").onchange = () => { if (timer) { stopReplay(); startReplay(); } };
-  $("events").innerHTML = Object.entries(data.replay.events).map(([name, hour]) => `<button data-hour="${hour}">${escape(name)}</button>`).join("");
+  $("events").innerHTML = Object.entries(data.stations[$("station").value].replay.events).map(([name, hour]) => `<button data-hour="${hour}">${escape(name)}</button>`).join("");
   $("events").onclick = (event) => {
     const hour = event.target.closest("button")?.dataset.hour;
     if (hour == null) return;

@@ -515,7 +515,7 @@
             <div class="onmap-legend-row"><span class="legend-swatch" style="background:#cbd5e1; border:1px solid #64748b;"></span><span>Built-up / Urban (5% regional)</span></div>
             <div class="onmap-legend-row"><span class="legend-swatch" style="background:#38bdf8; border:1px solid #0284c7;"></span><span>Water Bodies (4% regional)</span></div>
           </div>
-          <div class="onmap-legend-note">Authentic corridor boundary shown. High-res NRSC raster pending archive staging; no synthetic pixels plotted.</div>
+          <div class="onmap-legend-note">Authentic corridor boundary shown. High-res NRSC raster pending archive staging; no generated pixels plotted.</div>
         `;
       } else if (layerName === 'dem') {
         demLayerGroup.addTo(leafletMap);

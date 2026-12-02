@@ -19,14 +19,6 @@ THRESHOLDS = {
     "Vishnupuri Barrage": {"Warning": 353.0, "Danger": 354.0, "FRL": 355.0},
     "Suki Dam": {"FRL": 372.0},
 }
-SCENARIOS = {
-    "Tranquil Pool": (-300, 1, 1, 1, None, 0.5),
-    "Rising Surge (+45 mm/h)": (0, 22, 32, 45, None, 0.5),
-    "Peak Roll-Over (-12 mm/h²)": (450, 48, 38, 26, None, 0.5),
-    "Wet Catchment (P3h=28mm)": (-175, 3, 4, 6, 28, 0.5),
-    "Regulated Reservoir Lock": (120, 22, 32, 45, None, 0.5),
-    "Stale Telemetry Fault (>3h)": (0, 22, 32, 45, None, 3.5),
-}
 
 
 def load_json(path):
@@ -73,50 +65,59 @@ def telemetry_audit(name):
     }
 
 
+
 def build():
+    from evaluate_m08_vs_m07 import discover, unique_values
+    stages, rainfall, sources = discover(ROOT)
     benchmark = load_json(BENCHMARK)
     stations = {}
     for name, source in benchmark["stations"].items():
-        thresholds = THRESHOLDS.get(name, {})
-        audit = telemetry_audit(name)
-        reference = 353.85 if name == "Vishnupuri Barrage" else thresholds.get("FRL", audit.get("latest_stage_m") or 200) - 0.25
-        scenarios = {}
-        for label, (offset, v1, v2, v3, rain, age) in SCENARIOS.items():
-            end = round(reference * 1000) + offset
-            history = [end - v3 - v2 - v1 - k for k in reversed(range(9))]
-            history += [end - v3 - v2, end - v3, end]
-            scenarios[label] = frame(history, rain, source["regime"], age)
-        stations[name] = {
-            "basin": source["basin"], "regime": source["regime"],
-            "reach": "Barrage" if name == "Vishnupuri Barrage" else (
-                "Regulated reservoir" if source["regime"] == "RESERVOIR" else "Alluvial mainstem"),
-            "thresholds_m_msl": thresholds, "scenarios": scenarios, "telemetry_audit": audit,
+        measured = unique_values(stages[name])
+        rain = unique_values(rainfall[name])
+        hour = timedelta(hours=1)
+        candidates = []
+        for t in sorted(measured):
+            times = [t + i * hour for i in range(-11, 48)]
+            if all(time in measured for time in times):
+                values = [measured[time] for time in times[11:]]
+                peak = max(range(48), key=values.__getitem__)
+                if 4 <= peak <= 43 and values[peak] > values[0] and values[peak] > values[-1]:
+                    candidates.append((max(values) - min(values), t))
+        if not candidates:
+            raise ValueError(f"No complete measured 48-hour crest event for {name}")
+        _, start = max(candidates)
+        frames = []
+        for i in range(48):
+            t = start + i * hour
+            history = [measured[t + j * hour] * 1000 for j in range(-11, 1)]
+            item = frame(history, rain.get(t), source["regime"], 0)
+            actual = [measured.get(t + h * hour) if i+h < 48 else None for h in (1,2,3)]
+            item.update(hour=i, timestamp=t.isoformat(sep=" "), actual_m=actual,
+                        residual_mm={model: [(v-target)*1000 if target is not None else None
+                                            for v,target in zip(predictions,actual)]
+                                     for model,predictions in item["predictions_m"].items()})
+            frames.append(item)
+        peak = max(range(48), key=lambda i: frames[i]["stage_m"])
+        surge = max(range(peak+1), key=lambda i: frames[i]["dH_1h"])
+        scenarios = {
+            "Peak Surge": frames[surge],
+            "Crest Roll-Over": frames[min(47,peak+1)],
+            "Tranquil Baseflow": min(frames,key=lambda x:abs(x["dH_1h"])),
         }
-
-    # Synthetic stage trajectory in integer millimeters. Future values are used
-    # only to score residuals after model forecasts have been computed.
-    velocities = [1] * 8 + [6, 9, 13, 19, 27, 34, 45, 52, 58, 62, 57, 51, 39, 27, 14, 5, 1, -3]
-    velocities += [-8, -14, -20, -23, -25, -23, -22, -19, -17, -14, -12, -10, -8, -6, -5, -4, -3, -2, -1, 0, 0, 0]
-    stages = [353400] * 11
-    for velocity in velocities:
-        stages.append(stages[-1] + velocity)
-    frames = []
-    for hour in range(48):
-        index = hour + 11
-        row = frame(stages[index - 11:index + 1], 28 if 8 <= hour <= 16 else None, "ALLUVIAL", 0)
-        actual = [stages[index + h] / 1000 if hour + h < 48 else None for h in (1, 2, 3)]
-        row.update(hour=hour, actual_m=actual, residual_mm={
-            model: [round((value - target) * 1000, 6) if target is not None else None
-                    for value, target in zip(predictions, actual)]
-            for model, predictions in row["predictions_m"].items()
-        })
-        frames.append(row)
-    return {
-        "benchmark": benchmark,
-        "poster": load_json(POSTER)["evaluations"],
-        "stations": stations,
-        "replay": {"kind": "Synthetic demonstration", "events": {"Surge Onset": 8, "Peak Crest": 24, "Recession": 31}, "frames": frames},
-    }
+        wet = [item for item in frames if item["precip_3h"] is not None and item["precip_3h"] >= 20]
+        if wet:
+            scenarios["Wet Catchment Event"] = max(wet,key=lambda x:x["precip_3h"])
+        if source["regime"] == "RESERVOIR":
+            scenarios["Regulated Reservoir Lock"] = frames[surge]
+        stations[name] = {
+            "basin":source["basin"], "regime":source["regime"], "reach":source["regime"],
+            "thresholds_m_msl":THRESHOLDS.get(name,{}), "telemetry_audit":telemetry_audit(name),
+            "scenarios":scenarios, "replay":{"kind":"Historical event replay",
+            "events":{"Surge Onset":surge,"Peak Crest":peak,"Recession":min(47,peak+4)},
+            "frames":frames}, "sources":sorted(sources[name]),
+        }
+    return {"benchmark":benchmark,"poster":load_json(POSTER)["evaluations"],
+            "stations":stations,"replay":stations["Vishnupuri Barrage"]["replay"]}
 
 
 if __name__ == "__main__":
