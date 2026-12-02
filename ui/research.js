@@ -19,6 +19,8 @@ let channelView = "3d";
 let chartHorizon = "+1h";
 let whatIfRain = 0;
 let whatIfDelay = 0;
+let liveMosdacData = null;
+let liveMosdacOverride = null;
 let previousWater;
 let threeState = null;
 const chartFrames = new Map();
@@ -47,6 +49,10 @@ function tab(target, focus = false) {
   });
   if (target === "live" && data && channelView === "3d") renderLive();
   if (target === "quality") renderFreshness();
+  if (target === "live-mosdac") {
+    if (!liveMosdacData) fetchLiveMosdac(false);
+    else renderLiveMosdac();
+  }
 }
 
 function channel(frame, station) {
@@ -402,7 +408,11 @@ function renderAlertBanner(frame, station) {
 }
 
 function current() {
-  return data.stations[$("station").value].scenarios[preset];
+  const stId = $("station").value;
+  if (liveMosdacOverride && liveMosdacOverride.stationId === stId) {
+    return liveMosdacOverride.frame;
+  }
+  return data.stations[stId].scenarios[preset];
 }
 
 function renderXAI(frame, station) {
@@ -719,6 +729,94 @@ function renderAudit() {
   }).join("");
 }
 
+async function fetchLiveMosdac(refresh = false) {
+  const syncBar = $("mosdac-sync-bar");
+  if (syncBar) syncBar.innerHTML = `<span class="muted">${refresh ? "Polling ISRO MOSDAC & NWDP telemetry..." : "Loading live MOSDAC feed..."}</span>`;
+  try {
+    const resp = await fetch(refresh ? "/api/live-mosdac/refresh" : "/api/live-mosdac", {method: refresh ? "POST" : "GET"});
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    liveMosdacData = await resp.json();
+    renderLiveMosdac();
+  } catch (err) {
+    if (syncBar) syncBar.innerHTML = `<span class="blocked">Live MOSDAC feed unavailable (${escape(err.message)}). Ensure ui/server.py is running.</span>`;
+  }
+}
+
+function renderLiveMosdac() {
+  const payload = liveMosdacData;
+  if (!payload) return;
+  const isLive = payload.feed_status === "LIVE";
+  $("mosdac-sync-bar").innerHTML = `<div class="sync-bar-meta">
+      <div class="sync-bar-badges">
+        <span class="status-badge ${isLive ? "live" : "offline"}">${escape(payload.feed_status)}</span>
+        <span class="badge-prototype">MOSDAC: ${escape(payload.mosdac_status)}</span>
+        <span class="badge-prototype">Max Age: ${format(payload.max_telemetry_age_hours, 1)}h</span>
+        <span class="muted">Last poll: ${escape(payload.polled_at_ist)}</span>
+      </div>
+      <p class="muted">${escape(payload.explanation)} (Granule: ${escape(payload.latest_mosdac_granule)})</p>
+    </div>
+    <button id="btn-poll-mosdac" class="btn-primary" type="button">Poll MOSDAC Now</button>`;
+  $("btn-poll-mosdac").onclick = () => fetchLiveMosdac(true);
+
+  $("mosdac-grid").innerHTML = payload.stations.map((s) => {
+    const fc3 = s.forecast_m ? `${format(s.forecast_m[2], 3)} m` : "Locked (>3.0h)";
+    const marginTxt = s.margin_to_danger_mm == null ? "—" : `${format(s.margin_to_danger_mm, 1)} mm`;
+    const stale = s.gate_status === "STALE" || s.telemetry_age_hours > 3.0;
+    const pillCls = stale ? "offline" : "live";
+    return `<article class="card">
+      <div class="mosdac-card-head">
+        <div><h3>${escape(s.id)}</h3><span class="muted">${escape(s.basin)} · ${escape(s.regime)}</span></div>
+        <span class="status-badge ${pillCls}">γ=${format(s.gamma)} · ${escape(s.gate_status)}</span>
+      </div>
+      <div class="mosdac-kv">
+        <div><span>MOSDAC Rain</span><strong>${format(s.rain_mm_hr, 2)} mm/h</strong></div>
+        <div><span>24h Cumulative</span><strong>${format(s.rain_24h_mm, 1)} mm</strong></div>
+        <div><span>Current Stage</span><strong>${format(s.stage_m, 3)} m</strong></div>
+        <div><span>Danger Margin</span><strong>${marginTxt}</strong></div>
+        <div><span>CREST-M08 +3h</span><strong>${fc3}</strong></div>
+        <div><span>Telemetry Age</span><strong>${format(s.telemetry_age_hours, 1)}h</strong></div>
+      </div>
+      <p class="kpi-explain">Observed: ${escape(s.timestamp_ist)}</p>
+      <button type="button" data-load-mosdac="${escape(s.id)}">Load in 3D &amp; XAI</button>
+    </article>`;
+  }).join("");
+
+  $("mosdac-grid").querySelectorAll("[data-load-mosdac]").forEach((btn) => {
+    btn.onclick = () => {
+      const s = payload.stations.find((item) => item.id === btn.dataset.loadMosdac);
+      if (!s) return;
+      const hist = [...s.history_m.slice(0, 11), s.stage_m];
+      liveMosdacOverride = {
+        stationId: s.id,
+        frame: {
+          timestamp: s.timestamp_ist,
+          stage_m: s.stage_m,
+          history_m: hist,
+          dH_1h: s.dH_1h_mm,
+          dH_3h: s.dH_3h_mm,
+          d2H: s.d2H_mm_h2,
+          precip_3h: roundVal(s.rain_mm_hr * 3.0),
+          gamma: s.gamma,
+          status: s.gate_status,
+          telemetry_age_hours: s.telemetry_age_hours,
+          predictions_m: {
+            M01: s.forecast_m ? [s.stage_m, s.stage_m, s.stage_m] : null,
+            "CREST-M07": s.forecast_m,
+            "CREST-M08": s.forecast_m,
+          },
+        },
+      };
+      $("station").value = s.id;
+      tab("live");
+      renderLive();
+    };
+  });
+}
+
+function roundVal(v) {
+  return Math.round(v * 100) / 100;
+}
+
 $("legacy-research").addEventListener("toggle", (event) => {
   const archive = event.currentTarget;
   const iframe = archive.querySelector("iframe");
@@ -734,6 +832,7 @@ async function init() {
   $("station").innerHTML = Object.keys(data.stations).map((name) => `<option>${escape(name)}</option>`).join("");
   selectedTopoStation = Object.keys(data.stations)[0];
   $("station").onchange = () => {
+    liveMosdacOverride = null;
     renderLive();
     renderReplay();
     $("events").innerHTML = Object.entries(data.stations[$("station").value].replay.events).map(([name,hour]) => `<button data-hour="${hour}">${escape(name)}</button>`).join("");
@@ -741,6 +840,7 @@ async function init() {
   $("presets").onclick = (event) => {
     const name = event.target.closest("button")?.dataset.preset;
     if (!name) return;
+    liveMosdacOverride = null;
     preset = name;
     if (preset === "Regulated Reservoir Lock" && data.stations[$("station").value].regime !== "RESERVOIR") $("station").value = "Suki Dam";
     renderLive();
@@ -794,7 +894,7 @@ async function init() {
   tabs.forEach((button, index) => {
     button.onclick = () => tab(button.getAttribute("aria-controls"));
     button.onkeydown = (event) => {
-      const next = {ArrowLeft: (index + 4) % 5, ArrowRight: (index + 1) % 5, Home: 0, End: 4}[event.key];
+      const next = {ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1}[event.key];
       if (next == null) return;
       event.preventDefault();
       tab(tabs[next].getAttribute("aria-controls"), true);

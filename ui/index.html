@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc">
   <title>HydroNexus | Multi-Basin Stage Intelligence</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="research.css?v=6">
+  <link rel="stylesheet" href="research.css?v=7">
   <script defer src="vendor/three.min.js"></script>
   <script defer src="research.js"></script>
 </head>
@@ -26,6 +26,7 @@
     <button id="tab-research" role="tab" aria-controls="research" aria-selected="false" tabindex="-1">Research Results</button>
     <button id="tab-stations" role="tab" aria-controls="stations" aria-selected="false" tabindex="-1">Stations &amp; Basins</button>
     <button id="tab-quality" role="tab" aria-controls="quality" aria-selected="false" tabindex="-1">Data Quality &amp; Limits</button>
+    <button id="tab-live-mosdac" data-tab="live-mosdac" role="tab" aria-controls="live-mosdac" aria-selected="false" tabindex="-1">Live MOSDAC</button>
     </nav>
     <span class="badge-prototype">7 stations / 4 basins</span>
   </header>
@@ -79,6 +80,11 @@
         <summary>Phase 1?6 Vishnupuri dashboard</summary>
         <iframe class="legacy-frame" title="Vishnupuri GIS and historical research dashboard"></iframe>
       </details>
+    </section>
+    <section id="live-mosdac" role="tabpanel" aria-labelledby="tab-live-mosdac" hidden>
+      <div class="page-head"><div><div class="eyebrow">ISRO INSAT-3DS &amp; NWDP FEED</div><h1>Live MOSDAC &amp; Telemetry</h1><p>Real-time satellite rainfall, gauge observations, and 3.0-hour freshness-gated CREST-M08 forecasts.</p></div></div>
+      <div id="mosdac-sync-bar" class="panel sync-bar"></div>
+      <div id="mosdac-grid" class="cards"></div>
     </section>
   </main>
   <footer>HYDRONEXUS <span>·</span> Stage forecasts +1h / +2h / +3h</footer>

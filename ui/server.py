@@ -83,7 +83,37 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(err_payload)
             return
+        elif self.path.startswith("/api/live-mosdac"):
+            self._handle_live_mosdac(force_refresh="refresh" in self.path)
+            return
         super().do_GET()
+
+    def do_POST(self):
+        if self.path.startswith("/api/live-mosdac/refresh"):
+            self._handle_live_mosdac(force_refresh=True)
+            return
+        self.send_error(404, "Endpoint not found")
+
+    def _handle_live_mosdac(self, force_refresh: bool = False):
+        try:
+            repo_root = str(UI_DIR.parent)
+            if repo_root not in sys.path:
+                sys.path.insert(0, repo_root)
+            from ui.live_mosdac_feed import build_live_mosdac_payload
+            data = build_live_mosdac_payload(force_refresh=force_refresh)
+            payload = json.dumps(data, indent=2).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+        except Exception as e:
+            err_payload = json.dumps({"error": str(e)}).encode("utf-8")
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(err_payload)))
+            self.end_headers()
+            self.wfile.write(err_payload)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
