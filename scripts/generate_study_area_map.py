@@ -73,6 +73,12 @@ def main() -> None:
     # 3. Wainganga / Vidarbha Mixed Forest-Alluvial Zone
     vidarbha = np.array([[78.9, 19.3], [80.7, 19.3], [80.5, 21.35], [78.9, 21.35]])
     ax.add_patch(patches.Polygon(vidarbha, closed=True, facecolor="#dcfce7", alpha=0.55, edgecolor="none", zorder=2))
+    # 4. Rain-Shadow Barren / Scrub Belt (Central Deccan / Marathwada)
+    scrub = np.array([[74.6, 17.6], [76.6, 17.6], [76.9, 19.1], [74.8, 19.2]])
+    ax.add_patch(patches.Polygon(scrub, closed=True, facecolor="#e7e5e4", alpha=0.55, edgecolor="none", zorder=2))
+    # 5. Major Built-up / Impervious Urban Clusters (Mumbai, Pune, Nashik, Nagpur)
+    for ux, uy, ur in [(72.88, 19.08, 0.14), (73.85, 18.52, 0.12), (73.79, 19.99, 0.10), (79.09, 21.15, 0.12)]:
+        ax.add_patch(patches.Circle((ux, uy), ur, facecolor="#64748b", alpha=0.55, edgecolor="none", zorder=2))
 
     # Four River Basin Corridors (stylized boundaries)
     basins = [
@@ -142,9 +148,11 @@ def main() -> None:
     legend_handles = [
         Line2D([0], [0], marker="o", color="w", label="Alluvial Station (γ = 0.65 / 0.30)", markerfacecolor="#0f766e", markeredgecolor="#ffffff", markersize=8.5),
         Line2D([0], [0], marker="^", color="w", label="Reservoir Station (γ = 0.00 Lock)", markerfacecolor="#b45309", markeredgecolor="#ffffff", markersize=8.5),
-        Line2D([0], [0], color="#0284c7", lw=2.0, label="Mainstem River Corridor"),
-        patches.Patch(facecolor="#fefce8", edgecolor="#64748b", label="Deccan Cropland / Plateau"),
-        patches.Patch(facecolor="#bbf7d0", edgecolor="none", label="Western Ghats / Satpura / Vidarbha Forest"),
+        Line2D([0], [0], color="#0284c7", lw=2.0, label="Water / Mainstem Corridor"),
+        patches.Patch(facecolor="#fefce8", edgecolor="#64748b", label="Cropland / Deccan Plateau"),
+        patches.Patch(facecolor="#bbf7d0", edgecolor="none", label="Forest / Vegetation"),
+        patches.Patch(facecolor="#e7e5e4", edgecolor="none", label="Barren / Scrub"),
+        patches.Patch(facecolor="#64748b", edgecolor="none", alpha=0.6, label="Built-up / Urban"),
     ]
     ax.legend(handles=legend_handles, loc="lower right", frameon=True, facecolor="#ffffff", edgecolor="#cbd5e1", fontsize=8.2)
 

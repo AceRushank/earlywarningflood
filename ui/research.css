@@ -1214,12 +1214,47 @@ footer span {
   color: var(--text-secondary);
 }
 
+.stations-top-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+
+.stations-top-grid > .panel,
+.stations-top-grid > #lulc-profile > .panel {
+  margin-bottom: 0;
+  height: 100%;
+}
+
+.study-map-figure {
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  padding: 8px;
+}
+
 .study-map-img {
   display: block;
   width: 100%;
-  max-height: 540px;
+  max-height: 480px;
   object-fit: contain;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   background: #ffffff;
+}
+
+.study-map-caption {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 980px) {
+  .stations-top-grid {
+    grid-template-columns: 1fr;
+  }
 }
