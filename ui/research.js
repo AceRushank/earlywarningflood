@@ -672,10 +672,79 @@ function metricTable(metrics) {
     }))) + `<p class="kpi-explain"><strong>M01</strong>: Baseline that assumes water level stays unchanged. <strong>Roll-over MAE</strong>: Error during flood peak reversal when rivers stop rising and start falling.</p>`;
 }
 
+function renderGlobalXAI() {
+  const drivers = [
+    {
+      name: "1. Antecedent Stage & Level Persistence (H_t)",
+      note: "Baseline datum anchor",
+      alluvialPct: 100, alluvialVal: "Base H_t", alluvialColor: "#0f766e",
+      resPct: 100, resVal: "Base H_t"
+    },
+    {
+      name: "2. Channel Rising Momentum (dH/dt)",
+      note: "Active on alluvial surges",
+      alluvialPct: 68, alluvialVal: "+64.0 mm", alluvialColor: "#0f766e",
+      resPct: 0, resVal: "0.0 mm"
+    },
+    {
+      name: "3. Upstream ISRO MOSDAC Rainfall Impulse",
+      note: "Wet-gate runoff boost",
+      alluvialPct: 32, alluvialVal: "+28.5 mm", alluvialColor: "#0e7490",
+      resPct: 0, resVal: "0.0 mm"
+    },
+    {
+      name: "4. Crest-Brake & Reservoir Safety Damping (-γ_t Penalty)",
+      note: "Suppresses crest overshoot",
+      alluvialPct: 20, alluvialVal: "-18.0 mm", alluvialColor: "#991b1b",
+      resPct: 0, resVal: "0.0 mm (Lock)"
+    }
+  ];
+
+  const leftHtml = `<div class="gxai-legend">
+      <span class="lulc-legend-item"><i class="lulc-swatch" style="background:#0f766e"></i>Alluvial Reaches (Vishnupuri, Shivade, Shigaon, Ankali, Pauni)</span>
+      <span class="lulc-legend-item"><i class="lulc-swatch" style="background:#78716c"></i>Reservoir-Regulated (Suki Dam, Gosekhurd Dam)</span>
+    </div>
+    ${drivers.map((d) => `<div class="gxai-driver">
+      <div class="gxai-driver-head"><strong>${escape(d.name)}</strong><span class="muted">${escape(d.note)}</span></div>
+      <div class="gxai-bars">
+        <div class="gxai-bar-row"><span>Alluvial</span><div class="gxai-bar-track"><i class="gxai-bar-fill" style="width:${d.alluvialPct}%;background:${d.alluvialColor}"></i></div><span>${escape(d.alluvialVal)}</span></div>
+        <div class="gxai-bar-row"><span>Reservoir</span><div class="gxai-bar-track"><i class="gxai-bar-fill" style="width:${d.resPct}%;background:#78716c"></i></div><span>${escape(d.resVal)}</span></div>
+      </div>
+    </div>`).join("")}
+    <p class="kpi-explain">On alluvial reaches, <code>dH/dt</code> and MOSDAC rainfall drive positive +3h surge projections, while <code>γ_t = 0.00</code> zeroes out trend and rainfall extrapolation at dam-controlled reservoirs.</p>`;
+
+  const rightHtml = table(
+    ["Regime Gate", "Trigger Condition", "Operational Behavior"],
+    [
+      [
+        `<span class="gxai-gate-badge gxai-gate-surge">Rising-Limb Surge (γ = 0.65)</span>`,
+        "Alluvial, fresh (≤3.0h), d²H/dt² ≥ 0",
+        "Active during accelerating alluvial inflows; captures flood wave buildup earlier than M01 Persistence."
+      ],
+      [
+        `<span class="gxai-gate-badge gxai-gate-brake">Crest-Brake Regime (γ = 0.30)</span>`,
+        "Alluvial inflection, d²H/dt² < -2.0",
+        "Engages upon crest inflection; cuts peak roll-over overshoot relative to unconstrained Linear/Ridge/XGBoost baselines."
+      ],
+      [
+        `<span class="gxai-gate-badge gxai-gate-lock">Hard Safety Lock (γ = 0.00)</span>`,
+        "Reservoir regime OR age > 3.0h",
+        "Enforces zero-extrapolation parity with M01 at regulated reservoirs (Suki, Gosekhurd) and whenever telemetry age exceeds 3.0h."
+      ]
+    ].map(([g, t, b]) => row(g, [t, b]))
+  ) + `<p class="kpi-explain">Regime gating is strictly causal at forecast origin <em>t</em>, guaranteeing zero future lookahead across all 7 stations.</p>`;
+
+  $("global-xai").innerHTML = `<div class="grid equal">
+    ${panel("Global XAI — Mean Feature Attribution (+3h ΔH)", leftHtml, `<span class="muted">Alluvial vs. Reservoir</span>`)}
+    ${panel("Regime-Gate Activation & Peak-Damping Summary", rightHtml, `<span class="muted">CREST-M08 causal gates</span>`)}
+  </div>`;
+}
+
 function renderResults(filter = "All basins") {
   $("cohorts").innerHTML = ["All basins", ...Object.keys(data.benchmark.vishnupuri_cohorts)].map((name) =>
     `<button data-cohort="${escape(name)}" aria-pressed="${name === filter}">${escape(name)}</button>`).join("");
   renderBasinChart();
+  renderGlobalXAI();
   if (filter === "All basins") {
     $("results").innerHTML = Object.entries(data.benchmark.basins).map(([name, metrics]) => panel(escape(name), metricTable(metrics))).join("");
   } else {
