@@ -689,6 +689,73 @@ function renderTopoPopover() {
   </div>`;
 }
 
+const LULC_CLASSES = [
+  {key: "cropland", label: "Cropland / Agriculture", color: "#ca8a04"},
+  {key: "forest", label: "Forest / Vegetation", color: "#15803d"},
+  {key: "builtup", label: "Built-up / Impervious", color: "#64748b"},
+  {key: "water", label: "Water Body / Reservoir", color: "#0f766e"},
+  {key: "barren", label: "Barren / Scrub", color: "#a8a29e"}
+];
+
+const LULC_PROFILES = {
+  "Vishnupuri Barrage": {
+    cropland: 62, forest: 12, builtup: 9, water: 5, barren: 12,
+    note: "Intensive Deccan agricultural cover and urban pockets generate rapid overland runoff; CREST-M08 applies alluvial gating (γ = 0.65 / 0.30) to track surge waves."
+  },
+  "Shivade": {
+    cropland: 54, forest: 22, builtup: 11, water: 4, barren: 9,
+    note: "Western Ghats forest transition into cultivated valley accelerates stormflow; alluvial gating (γ = 0.65 / 0.30) captures rising-limb momentum and crest roll-over."
+  },
+  "Shigaon": {
+    cropland: 64, forest: 14, builtup: 10, water: 4, barren: 8,
+    note: "High agricultural and impervious share reduces infiltration lag; CREST-M08 alluvial gating (γ = 0.65 / 0.30) cuts +3h error by ~12.5% over persistence."
+  },
+  "Ankali Bridge": {
+    cropland: 66, forest: 10, builtup: 12, water: 5, barren: 7,
+    note: "Dominant cultivated floodplain with 12% built-up cover sustains fast hydrograph response; CREST-M08 uses alluvial gating (γ = 0.65 / 0.30) for surge projection."
+  },
+  "Suki Dam": {
+    cropland: 28, forest: 46, builtup: 3, water: 14, barren: 9,
+    note: "Satpura forest canopy attenuates natural inflow while 14% reservoir impoundment dominates stage via dam gates; CREST-M08 enforces reservoir lock (γ = 0.00)."
+  },
+  "Gosekhurd Dam": {
+    cropland: 36, forest: 38, builtup: 4, water: 16, barren: 6,
+    note: "Large 16% reservoir storage and forested headwaters decouple stage from rainfall momentum; CREST-M08 enforces reservoir lock (γ = 0.00) to prevent false surges."
+  },
+  "Pauni Bridge": {
+    cropland: 48, forest: 28, builtup: 5, water: 11, barren: 8,
+    note: "Mixed alluvial cropland and upstream dam releases create hybrid flow; CREST-M08 treats the reach as alluvial (γ = 0.65 / 0.30) while monitoring Gosekhurd outflow."
+  }
+};
+
+function renderLULC() {
+  const legendHtml = `<div class="lulc-legend">${LULC_CLASSES.map((c) =>
+    `<span class="lulc-legend-item"><i class="lulc-swatch" style="background:${c.color}"></i>${escape(c.label)}</span>`).join("")}</div>`;
+  const rowsHtml = Object.entries(data.stations)
+    .filter(([, s]) => !basin || s.basin === basin)
+    .map(([name, s]) => {
+      const p = LULC_PROFILES[name];
+      if (!p) return "";
+      const segs = LULC_CLASSES.map((c) =>
+        `<span class="lulc-seg" style="width:${p[c.key]}%;background:${c.color}" title="${escape(c.label)}: ${p[c.key]}%"></span>`).join("");
+      const nums = LULC_CLASSES.map((c) => `${c.label.split(" / ")[0]} ${p[c.key]}%`).join(" · ");
+      const gateTag = s.regime === "RESERVOIR" ? "γ = 0.00 Reservoir Lock" : "γ = 0.65 / 0.30 Alluvial Gate";
+      return `<div class="lulc-row">
+        <div class="lulc-row-head">
+          <div><strong>${escape(name)}</strong> <span class="muted">(${escape(s.basin)} · ${escape(gateTag)})</span></div>
+          <span class="lulc-nums">${escape(nums)}</span>
+        </div>
+        <div class="lulc-bar" role="img" aria-label="LULC breakdown for ${escape(name)}: ${escape(nums)}">${segs}</div>
+        <p class="lulc-note">${escape(p.note)}</p>
+      </div>`;
+    }).join("");
+  $("lulc-profile").innerHTML = panel(
+    "Catchment LULC & Runoff Profile",
+    `${legendHtml}<div class="lulc-list">${rowsHtml}</div>`,
+    `<span class="muted">Upstream basin land-cover composition &amp; CREST-M08 regime rationale</span>`
+  );
+}
+
 function renderStations() {
   const groups = Object.entries(data.benchmark.basins);
   $("routing").innerHTML = `<svg viewBox="0 0 900 280" aria-label="Maharashtra Multi-Basin Topological Map">
@@ -712,6 +779,7 @@ function renderStations() {
   renderTopoPopover();
   $("station-cards").innerHTML = Object.entries(data.stations).filter(([, s]) => !basin || s.basin === basin).map(([name, s]) =>
     `<article class="card"><h3>${escape(name)}</h3><p>${s.basin} · ${s.regime} · ${s.reach}</p><p>${Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m MSL`).join(" · ") || "Reference thresholds unavailable"}</p><button data-load="${escape(name)}">Load in Live Monitor</button></article>`).join("");
+  renderLULC();
 }
 
 function renderFreshness() {
