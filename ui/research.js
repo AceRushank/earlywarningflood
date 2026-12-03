@@ -2,6 +2,21 @@
 
 const $ = (id) => document.getElementById(id);
 const models = ["M01", "CREST-M07", "CREST-M08"];
+const modelLabels = {
+  M01: "M01 · Persistence (Zero-Change Baseline)",
+  "CREST-M07": "CREST-M07 · Crest-Aware (Frozen Dual-Threshold)",
+  "CREST-M08": "CREST-M08 · Crest-Regime-Gated (Proposed)"
+};
+const posterLabels = {
+  "A. Persistence Baseline": "M01 · Persistence (Zero-Change Baseline)",
+  "B. Stage-Only Ridge (Level)": "M02 · Ridge Regression (Stage-Only Level)",
+  "C. Stage-Change Ridge (dH, Stage-Only)": "M03 · AR Baseline (Stage-Change Ridge dH)",
+  "D. Model D: Stage-Change + Rainfall Ridge (dH)": "M04 · Model D: Stage-Change + Rainfall Ridge",
+  "E. Random Forest Regressor (dH)": "M05 · Random Forest Regressor (dH)",
+  "F. Gradient Boosting Regressor (dH)": "M06 · Gradient Boosting Regressor (dH)",
+  "F. XGBoost Regressor (dH)": "M07 · XGBoost Regressor (dH)",
+  "G. XGBoost Regressor (dH)": "M07 · XGBoost Regressor (dH)"
+};
 const horizons = ["+1h", "+2h", "+3h"];
 const color = {M01: "var(--forecast-pers)", "CREST-M07": "var(--forecast-ridge)", "CREST-M08": "var(--stage-observed)"};
 const hexColor = {M01: "#15803d", "CREST-M07": "#4338ca", "CREST-M08": "#0f766e"};
@@ -638,7 +653,7 @@ function renderBasinChart() {
     `<svg viewBox="0 0 780 225" class="basin-bar-chart" role="img" aria-label="Grouped MAE bar chart per basin">
       ${grid}${groups}
     </svg>
-    <div class="legend">${models.map((m) => `<span><i style="color:${color[m]}"></i>${m}</span>`).join("")}</div>`,
+    <div class="legend">${models.map((m) => `<span><i style="color:${color[m]}"></i>${escape(modelLabels[m] || m)}</span>`).join("")}</div>`,
     `<div class="pills" role="group" aria-label="Chart horizon">${hBtns}</div>`
   );
   $("basin-chart").querySelectorAll("[data-ch]").forEach((btn) => {
@@ -652,7 +667,7 @@ function metricTable(metrics) {
       const m = metrics[model][h], baseline = metrics.M01[h].mae_mm;
       const percent = m.mae_mm == null || !baseline ? null : (m.mae_mm / baseline - 1) * 100;
       const scale = Math.max(...models.map((name) => metrics[name][h].mae_mm || 0), 1);
-      return row(model, [h, m.n.toLocaleString(), format(m.mae_mm,3) + bar((m.mae_mm || 0) / scale, color[model]),
+      return row(escape(modelLabels[model] || model), [h, m.n.toLocaleString(), format(m.mae_mm,3) + bar((m.mae_mm || 0) / scale, color[model]),
         percent == null ? "—" : `${percent > 0 ? "+" : ""}${format(percent,1)}%`, m.rollover_n.toLocaleString(), format(m.rollover_mae_mm,3)]);
     }))) + `<p class="kpi-explain"><strong>M01</strong>: Baseline that assumes water level stays unchanged. <strong>Roll-over MAE</strong>: Error during flood peak reversal when rivers stop rising and start falling.</p>`;
 }
@@ -673,7 +688,7 @@ function renderPoster() {
   const evaluation = data.poster[$("poster-select").value];
   const names = Object.keys(evaluation.horizons["+1h"].models);
   $("poster").innerHTML = table(["Architecture", ...horizons.map((h) => h + " MAE · mm")], names.map((model) =>
-    row(escape(model.replace("F. XGBoost", "G. XGBoost")), horizons.map((h) => format(evaluation.horizons[h].models[model]?.mae_m * 1000, 1)))));
+    row(escape(posterLabels[model] || model.replace("F. XGBoost", "G. XGBoost")), horizons.map((h) => format(evaluation.horizons[h].models[model]?.mae_m * 1000, 1)))));
 }
 
 function renderTopoPopover() {
