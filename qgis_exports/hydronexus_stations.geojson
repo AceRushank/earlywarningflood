@@ -1,0 +1,145 @@
+{
+  "type": "FeatureCollection",
+  "name": "hydronexus_stations",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.28083,
+          19.12694
+        ]
+      },
+      "properties": {
+        "station_id": "ST01_VISHNUPURI",
+        "name": "Vishnupuri Barrage",
+        "basin": "Godavari",
+        "regime": "Alluvial",
+        "gamma_mode": "Alluvial Gate (gamma = 0.65 / 0.30)",
+        "lat": 19.12694,
+        "lon": 77.28083
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.16,
+          17.34
+        ]
+      },
+      "properties": {
+        "station_id": "ST02_SHIVADE",
+        "name": "Shivade",
+        "basin": "Krishna",
+        "regime": "Alluvial",
+        "gamma_mode": "Alluvial Gate (gamma = 0.65 / 0.30)",
+        "lat": 17.34,
+        "lon": 74.16
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.38,
+          16.95
+        ]
+      },
+      "properties": {
+        "station_id": "ST03_SHIGAON",
+        "name": "Shigaon",
+        "basin": "Krishna",
+        "regime": "Alluvial",
+        "gamma_mode": "Alluvial Gate (gamma = 0.65 / 0.30)",
+        "lat": 16.95,
+        "lon": 74.38
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.63,
+          16.82
+        ]
+      },
+      "properties": {
+        "station_id": "ST04_ANKALI",
+        "name": "Ankali Bridge",
+        "basin": "Krishna",
+        "regime": "Alluvial",
+        "gamma_mode": "Alluvial Gate (gamma = 0.65 / 0.30)",
+        "lat": 16.82,
+        "lon": 74.63
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.92,
+          21.31
+        ]
+      },
+      "properties": {
+        "station_id": "ST05_SUKI",
+        "name": "Suki Dam",
+        "basin": "Tapi",
+        "regime": "Reservoir",
+        "gamma_mode": "Reservoir Lock (gamma = 0.00)",
+        "lat": 21.31,
+        "lon": 75.92
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.61,
+          20.87
+        ]
+      },
+      "properties": {
+        "station_id": "ST06_GOSEKHURD",
+        "name": "Gosekhurd Dam",
+        "basin": "Wainganga",
+        "regime": "Reservoir",
+        "gamma_mode": "Reservoir Lock (gamma = 0.00)",
+        "lat": 20.87,
+        "lon": 79.61
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.63,
+          20.79
+        ]
+      },
+      "properties": {
+        "station_id": "ST07_PAUNI",
+        "name": "Pauni Bridge",
+        "basin": "Wainganga",
+        "regime": "Alluvial",
+        "gamma_mode": "Alluvial Gate (gamma = 0.65 / 0.30)",
+        "lat": 20.79,
+        "lon": 79.63
+      }
+    }
+  ]
+}

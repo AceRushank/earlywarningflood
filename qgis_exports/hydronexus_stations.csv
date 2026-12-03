@@ -1,0 +1,8 @@
+station_id,name,basin,regime,lat,lon
+ST01_VISHNUPURI,Vishnupuri Barrage,Godavari,Alluvial,19.12694,77.28083
+ST02_SHIVADE,Shivade,Krishna,Alluvial,17.34,74.16
+ST03_SHIGAON,Shigaon,Krishna,Alluvial,16.95,74.38
+ST04_ANKALI,Ankali Bridge,Krishna,Alluvial,16.82,74.63
+ST05_SUKI,Suki Dam,Tapi,Reservoir,21.31,75.92
+ST06_GOSEKHURD,Gosekhurd Dam,Wainganga,Reservoir,20.87,79.61
+ST07_PAUNI,Pauni Bridge,Wainganga,Alluvial,20.79,79.63
