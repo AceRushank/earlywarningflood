@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="research.css?v=13">
   <script defer src="vendor/three.min.js"></script>
-  <script defer src="research.js?v=4"></script>
+  <script defer src="research.js?v=5"></script>
 </head>
 <body>
   <header id="main-header">
@@ -21,7 +21,7 @@
       <div><strong class="header-title">HydroNexus</strong><small class="header-subtitle">Multi-Basin Stage Intelligence</small></div>
     </div>
     <nav class="view-nav-group" role="tablist" aria-label="Command center" id="tabs">
-    <button id="tab-live" role="tab" aria-controls="live" aria-selected="true">Live Monitoring</button>
+    <button id="tab-live" role="tab" aria-controls="live" aria-selected="true">Hydrograph &amp; XAI</button>
     <button id="tab-replay" role="tab" aria-controls="replay" aria-selected="false" tabindex="-1">Forecast &amp; Replay</button>
     <button id="tab-research" role="tab" aria-controls="research" aria-selected="false" tabindex="-1">Research Results</button>
     <button id="tab-stations" role="tab" aria-controls="stations" aria-selected="false" tabindex="-1">Stations &amp; Basins</button>
@@ -33,7 +33,7 @@
   <main>
     <p id="load-status" role="status">Loading research bundle…</p>
     <section id="live" role="tabpanel" aria-labelledby="tab-live" hidden>
-      <div class="page-head"><div><h1>Live Monitoring</h1><p>Inspect station geometry, gate decisions, and three-hour stage forecasts.</p></div><span class="tag">HISTORICAL TELEMETRY</span></div>
+      <div class="page-head"><div><h1>Hydrograph &amp; XAI</h1><p>Inspect station geometry, gate decisions, and three-hour stage forecasts.</p></div><span class="tag">HISTORICAL TELEMETRY</span></div>
       <div id="alert-banner" class="alert-banner" role="status" aria-live="polite"></div>
       <div id="kpis" class="telemetry-strip"></div>
       <div class="control panel">

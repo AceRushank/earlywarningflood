@@ -769,7 +769,7 @@ function renderTopoPopover() {
     <div><strong>${escape(name)}</strong> <span class="muted">(${escape(s.basin)} · ${escape(s.regime)})</span>
       <p class="muted">Peak Surge: ${format(sc.stage_m, 3)} m · gamma_t ${format(sc.gamma)} · ${escape(thresholds)}</p>
     </div>
-    <button type="button" data-load="${escape(name)}">Load in Live Monitor</button>
+    <button type="button" data-load="${escape(name)}">Load in Hydrograph &amp; XAI</button>
   </div>`;
 }
 
@@ -862,7 +862,7 @@ function renderStations() {
     }).join("")}</svg>`;
   renderTopoPopover();
   $("station-cards").innerHTML = Object.entries(data.stations).filter(([, s]) => !basin || s.basin === basin).map(([name, s]) =>
-    `<article class="card"><h3>${escape(name)}</h3><p>${s.basin} · ${s.regime} · ${s.reach}</p><p>${Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m MSL`).join(" · ") || "Reference thresholds unavailable"}</p><button data-load="${escape(name)}">Load in Live Monitor</button></article>`).join("");
+    `<article class="card"><h3>${escape(name)}</h3><p>${s.basin} · ${s.regime} · ${s.reach}</p><p>${Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m MSL`).join(" · ") || "Reference thresholds unavailable"}</p><button data-load="${escape(name)}">Load in Hydrograph &amp; XAI</button></article>`).join("");
   renderLULC();
 }
 
