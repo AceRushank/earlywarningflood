@@ -1,119 +1,78 @@
-# Mumbai Micro-Level Early Warning Flood Forecasting System
+# HydroNexus — Multi-Basin Short-Range River Stage Forecasting & Early Warning System (`CREST-M08`)
 
-A high-resolution (500m grid) hydrometeorological and spatial machine learning framework for micro-level flood forecasting and risk evaluation in Mumbai, India.
-
----
-
-## 📌 System Overview
-
-Standard flood alerts for Mumbai often rely on coarse administrative or city-wide warnings (e.g., Santacruz vs. Colaba point stations). This system transitions flood risk estimation to a **500m micro-grid foundation**, integrating:
-
-1. **High-Resolution Topographic & Spatial Foundations (500m AOI Grid)**:
-   - Copernicus DEM 30m topographic parameters (elevation, slope, terrain morphometry).
-   - JRC Global Surface Water (GSW) long-term water occurrence and inundation baselines.
-2. **Satellite Hydrometeorological Forcing**:
-   - ISRO MOSDAC INSAT-3D / INSAT-3DR Hydro-Estimator Method (HEM) half-hourly rainfall observations and short-term forecasting.
-   - IMD 0.25° gridded daily precipitation series matched with multi-decade historical flood events.
-3. **Historical Event Calibration & Risk Profiling**:
-   - Comprehensive inventory of documented Mumbai flood incidents (1980–2023).
-   - Multi-day antecedent rainfall index and spatial rainfall variation analysis.
-4. **Interactive Geospatial Visualization**:
-   - Self-contained interactive Leaflet-based spatial exploration interface (`outputs/mumbai_spatial_features_map.html`).
+**HydroNexus** is a short-range (`+1h`, `+2h`, `+3h`) hydro-kinematic river stage forecasting, explainability, and operational early-warning platform evaluated across **7 gauging stations in 4 Maharashtra river basins**. It pairs causal regime-gated stage extrapolation (**`CREST-M08`**) with ISRO INSAT-3DS MOSDAC satellite precipitation, India-WRIS/NWDP gauge telemetry, and a 6-tab scientific command center.
 
 ---
 
-## 🗂️ Repository Structure
+## 1. System Overview
+
+- **`CREST-M08` (Crest-Regime-Gated Extrapolation)**:
+  - Datum-invariant short-range forecaster (`river_forecasting/src/crest_m08.py`) using curvature-adaptive geometric damping with $\gamma_t \in \{0.65, 0.30, 0.00\}$:
+    - **Rising-Limb Surge ($\gamma_t = 0.65$)**: Opens during accelerating alluvial inflows ($d^2H/dt^2 > 2.0\text{ mm/h}^2$, $dH/dt \ge 25.0\text{ mm/h}$) to capture flood wave buildup ahead of persistence.
+    - **Crest-Brake Regime ($\gamma_t = 0.30$)**: Engages upon crest roll-over inflection ($d^2H/dt^2 < -2.0\text{ mm/h}^2$) to damp peak overshoot relative to unconstrained linear/ML baselines.
+    - **Hard Safety Lock ($\gamma_t = 0.00$)**: Enforces zero-extrapolation parity with `M01` Persistence at regulated reservoirs (`RESERVOIR_LOCK`) and whenever telemetry age exceeds **`3.0 hours`** (`STALE`).
+- **Explainable AI (XAI) & What-If Decision Support**:
+  - Decomposes `+3h` stage change ($\Delta H$) into `Current Momentum (dH/dt)`, `Upstream Rainfall Impulse`, and `Regime Gate Damping (γ_t)` alongside plain-English physical rationales, a 3D Three.js river channel view, and an interactive counterfactual simulator.
+- **ISRO INSAT-3DS MOSDAC & India-WRIS/NWDP Telemetry**:
+  - Integrates live/cached MOSDAC `3SIMG_L2B_HEM` catalog checks, Open-Meteo basin rainfall, and NWDP hourly river levels (`ui/live_mosdac_feed.py`, `/api/live-mosdac`) guarded by the `3.0h` freshness lock.
+  - Builds upon the repository's foundational Copernicus DEM, JRC Global Surface Water, IMD gridded rainfall, and INSAT-3DS HEM extraction pipelines.
+
+### Evaluated Stations & Basins (Maharashtra)
+
+| Basin | Station(s) | Regime | `CREST-M08` Gate Mode |
+| :--- | :--- | :--- | :--- |
+| **Godavari** | `Vishnupuri Barrage` | Alluvial | Adaptive Alluvial Gate ($\gamma_t \in \{0.65, 0.50, 0.30\}$) |
+| **Krishna** | `Shivade`, `Shigaon`, `Ankali Bridge` | Alluvial | Adaptive Alluvial Gate ($\gamma_t \in \{0.65, 0.50, 0.30\}$) |
+| **Tapi** | `Suki Dam` | Reservoir | Reservoir Lock ($\gamma_t = 0.00$) |
+| **Wainganga** | `Gosekhurd Dam` (upstream), `Pauni Bridge` (downstream) | Reservoir / Alluvial | Reservoir Lock at Dam ($\gamma_t = 0.00$); Alluvial Gate at Pauni |
+
+---
+
+## 2. Repository Structure
 
 ```text
-├── data/
-│   ├── historical/
-│   │   ├── mumbai_flood_events.csv                 # Curated historical flood inventory (1980-2023)
-│   │   ├── mumbai_daily_rainfall_imd.csv           # IMD 0.25° gridded daily rainfall series
-│   │   └── mumbai_flood_events_with_rainfall.csv   # Event inventory matched with cumulative rainfall
-│   ├── mosdac/
-│   │   ├── mumbai_rainfall_30min.csv               # Extracted half-hourly INSAT-3D/3DR rainfall series
-│   │   ├── mosdac_forecast_dataset.csv             # Feature-engineered forecast dataset
-│   │   └── hdf_sample/                             # Sample rainfall extraction references
-│   └── spatial/
-│       ├── mumbai_500m_grid.geojson                # Unified 500m micro-grid geometry
-│       └── mumbai_500m_grid_features.csv           # Elevation, slope, and GSW water percentage per cell
-├── outputs/
-│   ├── historical_analysis/                        # Visual distributions and event timelines
-│   │   ├── antecedent_rainfall_distribution.png
-│   │   ├── major_flood_event_timelines.png
-│   │   ├── rainfall_event_distribution.png
-│   │   └── rainfall_spatial_variation.png
-│   ├── mumbai_spatial_features_map.html            # Interactive Leaflet 500m grid map
-│   ├── mosdac_forecast_predictions.csv             # Model evaluation predictions
-│   └── *_qc.txt                                    # Automated Quality Control & audit logs
-├── scripts/
-│   ├── build_spatial_foundation.py                 # Generates 500m grid & extracts DEM/GSW features
-│   ├── build_spatial_map.py                        # Generates interactive HTML visualization
-│   ├── download_mosdac_hdf.py                      # SFTP/HTTP pipeline for MOSDAC INSAT-3D HDF5 archives
-│   ├── extract_mosdac_hdf.py                       # Extracts Mumbai rainfall pixels from raw HDF5 files
-│   ├── forecast_mosdac_rainfall.py                 # Gap-validated ML precipitation forecasting pipeline
-│   ├── match_historical_rainfall.py                # Matches IMD gridded rainfall to flood events
-│   ├── historical_flood_analysis.py                # Historical flood event & antecedent rainfall analysis
-│   └── process_flood_inventory.py                  # Standardizes and audits flood event records
-├── .gitignore
-├── requirements.txt
-└── README.md
+├── river_forecasting/
+│   ├── src/                # Core CrestM08Forecaster, live inference/weather, MOSDAC, Phase 1–6 pipelines
+│   ├── tests/              # Automated unit & audit tests (test_crest_m08.py, test_research_dashboard_data.py, etc.)
+│   └── outputs/            # Benchmark metrics (m08_benchmark_results.json) and Phase 1–6 experiment artifacts
+├── ui/
+│   ├── index.html          # 6-tab HydroNexus Command Center (Hydrograph & XAI, Replay, Research, Stations, Quality, Live MOSDAC)
+│   ├── server.py           # Local HTTP server with /api/live-mosdac and no-store cache headers
+│   ├── live_mosdac_feed.py # Live MOSDAC + NWDP telemetry aggregator with offline cache fallback
+│   ├── research.js         # Interactive hydrographs, Three.js 3D channel, XAI waterfall, What-If simulator, LULC & global XAI
+│   ├── research.css        # Scientific hairline control-room stylesheet
+│   ├── research_data.json  # Verified 7-station benchmark & replay bundle
+│   ├── assets/             # Web-ready Maharashtra LULC & basin map
+│   └── vendor/             # Offline Three.js bundle (three.min.js)
+├── scripts/                # Verification (verify_ui_numbers.py), NWDP/MOSDAC fetchers, GIS & 300-DPI figure generators
+├── data/                   # Historical aligned datasets, MOSDAC rainfall series, spatial grids, and NWDP telemetry CSVs
+├── report_figures/         # 300-DPI publication figures and 2-panel Maharashtra-to-basin DEM inset maps
+├── qgis_exports/           # EPSG:4326 GeoJSON & CSV layers (hydronexus_stations, study_region_bbox)
+├── docs/                   # Model comparison and benchmark integrity audit reports
+├── config.json
+└── requirements.txt
 ```
-
-> **Note on Raw Satellite Data:**
-> In accordance with repository storage guidelines, heavy raw raster files (`.tif`, `.nc`, `.h5`) exceeding 100MB (including raw DEM mosaics and multi-gigabyte HDF5 archives) are excluded from version control via `.gitignore`. Processed feature matrices, GeoJSON grids, and time series CSVs are fully tracked.
 
 ---
 
-## 🚀 Setup & Installation
+## 3. Quickstart & Verification
 
-### 1. Prerequisites
-- Python 3.10+
-- GDAL / PROJ (standard geospatial dependencies)
-
-### 2. Install Dependencies
+### 1. Install Dependencies
 ```bash
-git clone https://github.com/AceRushank/earlywarningflood.git
-cd earlywarningflood
 pip install -r requirements.txt
 ```
 
----
-
-## 🛠️ Usage Workflows
-
-### 1. Spatial Foundation & Interactive Map
-Generate or re-extract spatial features across the 500m grid and generate the interactive web viewer:
+### 2. Launch the HydroNexus Dashboard
 ```bash
-python scripts/build_spatial_map.py
+python ui/server.py --port 8000
 ```
-Open `outputs/mumbai_spatial_features_map.html` in any browser to inspect elevation, slope, and water occurrence across all cells.
+Open **`http://127.0.0.1:8000`** in your browser to inspect all 6 tabs (`Hydrograph & XAI`, `Forecast & Replay`, `Research Results`, `Stations & Basins`, `Data Quality & Limits`, and `Live MOSDAC`).
 
-### 2. Historical Flood & Rainfall Analysis
-Match historical flood events with IMD gridded daily rainfall and generate analysis figures:
+### 3. Verify Numerical Parity & Run Unit Tests
 ```bash
-python scripts/match_historical_rainfall.py
-python scripts/historical_flood_analysis.py
+# Verify exact parity between ui/research_data.json and benchmark JSON outputs
+python scripts/verify_ui_numbers.py
+
+# Run the CREST-M08 and dashboard data parity test suite (32 tests)
+pytest river_forecasting/tests/test_crest_m08.py river_forecasting/tests/test_research_dashboard_data.py -q
 ```
-
-### 3. MOSDAC Satellite Rainfall Forecasting
-Train and evaluate short-term (1h, 2h, 3h lead time) rainfall forecasting models using gap-corrected time series validation:
-```bash
-python scripts/forecast_mosdac_rainfall.py
-```
-Model evaluation results are exported to `outputs/mosdac_forecast_results.txt` and `outputs/mosdac_forecast_predictions.csv`.
-
----
-
-## 📊 Quality Control & Validation
-
-All processing steps output transparent audit trails:
-- `outputs/mumbai_500m_grid_qc.txt`: Grid geometry and spatial consistency audits.
-- `outputs/spatial_features_qc.txt`: Topographic attribute statistics and boundary checks.
-- `outputs/historical_rainfall_matching_qc.txt`: IMD grid-to-event alignment verification.
-- `outputs/mosdac_forecast_data_qc.txt`: Temporal gap audits and sample completeness logs.
-
----
-
-## ⚖️ License
-Research and educational use. Satellite data courtesy of ISRO MOSDAC and IMD.

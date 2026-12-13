@@ -18,8 +18,8 @@ const posterLabels = {
   "G. XGBoost Regressor (dH)": "M07 · XGBoost Regressor (dH)"
 };
 const horizons = ["+1h", "+2h", "+3h"];
-const color = {M01: "var(--forecast-pers)", "CREST-M07": "var(--forecast-ridge)", "CREST-M08": "var(--stage-observed)"};
-const hexColor = {M01: "#15803d", "CREST-M07": "#4338ca", "CREST-M08": "#0f766e"};
+const color = {M01: "var(--forecast-pers)", "CREST-M07": "var(--forecast-ridge)", "CREST-M08": "#dc2626"};
+const hexColor = {M01: "#15803d", "CREST-M07": "#4338ca", "CREST-M08": "#dc2626"};
 const dash = {M01: "2 5", "CREST-M07": "8 5", "CREST-M08": ""};
 const labels = {SURGE: "Trend gate open", PERSISTENCE: "Persistence", RESERVOIR_LOCK: "Reservoir lock", STALE: "STALE TELEMETRY BLOCKED (>3.0h)"};
 const format = (value, digits = 2) => value == null ? "—" : Number(value).toFixed(digits);
@@ -342,7 +342,9 @@ function hydrograph(frame, id) {
   chartFrames.set(id, frame);
   const history = frame.history_m;
   const stage = frame.stage_m;
-  const values = [...history, ...Object.values(frame.predictions_m).flat().filter(Number.isFinite)];
+  const actualRaw = Array.isArray(frame.actual_m) ? frame.actual_m : [];
+  const actualValid = actualRaw.filter(Number.isFinite);
+  const values = [...history, ...actualValid, ...Object.values(frame.predictions_m).flat().filter(Number.isFinite)];
   const lo = Math.min(...values) - .01, hi = Math.max(...values) + .01;
   const x = (i) => 64 + 32 * i, y = (v) => 26 + 146 * (hi - v) / (hi - lo);
   const points = (series, offset) => series.map((v, i) => `${x(i + offset)},${y(v)}`).join(" ");
@@ -351,15 +353,27 @@ function hydrograph(frame, id) {
     return `<line x1="64" x2="512" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--border-default)"/><text x="59" y="${y(tick) + 4}" text-anchor="end">${format(tick,3)}</text>`;
   }).join("");
   const ticks = [0, 3, 7, 11, 12, 13, 14].map((i) => `<text x="${x(i)}" y="197" text-anchor="middle">${i === 11 ? "t" : (i > 11 ? "+" : "") + (i - 11) + "h"}</text>`).join("");
+  let actualFutureLine = "";
+  if (actualRaw.some(Number.isFinite)) {
+    const pts = [`${x(11)},${y(stage)}`];
+    actualRaw.forEach((v, i) => { if (Number.isFinite(v)) pts.push(`${x(12 + i)},${y(v)}`); });
+    actualFutureLine = `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--stage-observed)" stroke-width="2.2" opacity="0.9"/>` +
+      actualRaw.map((v, i) => Number.isFinite(v) ? `<circle cx="${x(12 + i)}" cy="${y(v)}" r="2.6" fill="var(--stage-observed)"/>` : "").join("");
+  }
   const lines = [...models].reverse().map((model) => {
     const series = frame.predictions_m[model];
-    return series ? `<polyline points="${points([stage, ...series], 11)}" fill="none" stroke="${color[model]}" stroke-width="2.7" stroke-dasharray="${dash[model]}"/>` : "";
+    if (!series) return "";
+    const sw = model === "CREST-M08" ? "2.5" : "2.2";
+    const dots = model === "CREST-M08"
+      ? series.map((v, i) => Number.isFinite(v) ? `<circle cx="${x(12 + i)}" cy="${y(v)}" r="3.4" fill="#dc2626" stroke="#ffffff" stroke-width="0.9"/>` : "").join("")
+      : "";
+    return `<polyline points="${points([stage, ...series], 11)}" fill="none" stroke="${color[model]}" stroke-width="${sw}" stroke-dasharray="${dash[model]}"/>${dots}`;
   }).join("");
   return `<svg data-chart="${id}" data-lo="${lo}" data-hi="${hi}" viewBox="0 0 540 209" role="img" aria-labelledby="${id}"><title id="${id}">Twelve hours of measured stage and three-hour model forecasts in meters</title>
     <rect x="${x(11)}" y="26" width="96" height="146" fill="var(--bg-subtle)"/>${axes}
     <line x1="${x(11)}" x2="${x(11)}" y1="26" y2="174" stroke="var(--stage-future-ref)"/>
     <polyline points="${points(history, 0)}" fill="none" stroke="var(--stage-observed)" stroke-width="2.2"/>
-    ${lines}<polyline class="cf-line" points="" fill="none" stroke="var(--rain-imd)" stroke-width="2.2" stroke-dasharray="4 3" visibility="hidden"/><circle class="cf-dot" cx="0" cy="0" r="3.5" fill="var(--rain-imd)" visibility="hidden"/><circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="var(--stage-observed)"/>${ticks}<line class="crosshair" x1="64" x2="64" y1="26" y2="174" visibility="hidden"/></svg>
+    ${actualFutureLine}${lines}<polyline class="cf-line" points="" fill="none" stroke="var(--rain-imd)" stroke-width="2.2" stroke-dasharray="4 3" visibility="hidden"/><circle class="cf-dot" cx="0" cy="0" r="3.5" fill="var(--rain-imd)" visibility="hidden"/><circle cx="${x(11)}" cy="${y(stage)}" r="3.5" fill="var(--stage-observed)"/>${ticks}<line class="crosshair" x1="64" x2="64" y1="26" y2="174" visibility="hidden"/></svg>
     <div class="legend"><span><i style="color:var(--stage-observed)"></i>Observed (WRD/NWDP)</span>${models.map((model) => `<span><i class="${model.replace("CREST-", "")}" style="color:${color[model]}"></i>${model}</span>`).join("")}</div>`;
 }
 
@@ -764,7 +778,7 @@ function renderTopoPopover() {
   const name = selectedTopoStation || Object.keys(data.stations)[0];
   const s = data.stations[name];
   const sc = s.scenarios["Peak Surge"] || Object.values(s.scenarios)[0];
-  const thresholds = Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m`).join(" · ") || "Reference thresholds unavailable";
+  const thresholds = Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m`).join(" · ") || "HO Gauge — No Statutory WL/DL";
   $("topo-popover").innerHTML = `<div class="topo-popover">
     <div><strong>${escape(name)}</strong> <span class="muted">(${escape(s.basin)} · ${escape(s.regime)})</span>
       <p class="muted">Peak Surge: ${format(sc.stage_m, 3)} m · gamma_t ${format(sc.gamma)} · ${escape(thresholds)}</p>
@@ -862,7 +876,7 @@ function renderStations() {
     }).join("")}</svg>`;
   renderTopoPopover();
   $("station-cards").innerHTML = Object.entries(data.stations).filter(([, s]) => !basin || s.basin === basin).map(([name, s]) =>
-    `<article class="card"><h3>${escape(name)}</h3><p>${s.basin} · ${s.regime} · ${s.reach}</p><p>${Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m MSL`).join(" · ") || "Reference thresholds unavailable"}</p><button data-load="${escape(name)}">Load in Hydrograph &amp; XAI</button></article>`).join("");
+    `<article class="card"><h3>${escape(name)}</h3><p>${escape(s.basin)} · ${escape(s.regime)}</p><p>${Object.entries(s.thresholds_m_msl).map(([k, v]) => `${k} ${format(v)} m MSL`).join(" · ") || "HO Gauge — No Statutory WL/DL"}</p><button data-load="${escape(name)}">Load in Hydrograph &amp; XAI</button></article>`).join("");
   renderLULC();
 }
 
@@ -935,7 +949,7 @@ function renderLiveMosdac() {
       <tbody>
         ${payload.stations.map((s) => {
           const fc3 = s.forecast_m ? `${format(s.forecast_m[2], 3)} m` : "Locked (>3.0h)";
-          const marginTxt = s.margin_to_danger_mm == null ? "Normal (Baseline)" : `${format(s.margin_to_danger_mm, 1)} mm`;
+          const marginTxt = s.margin_to_danger_mm == null ? "HO Gauge — No Statutory WL/DL" : `${format(s.margin_to_danger_mm, 1)} mm`;
           const ageTxt = s.telemetry_age_label || formatAge(s.telemetry_age_hours);
           const stale = s.gate_status === "STALE" || s.telemetry_age_hours > 3.0;
           const pillCls = stale ? "offline" : "live";

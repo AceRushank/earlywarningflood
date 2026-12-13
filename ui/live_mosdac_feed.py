@@ -219,7 +219,7 @@ def build_live_mosdac_payload(force_refresh: bool = False) -> Dict[str, Any]:
             "stage_m": round(stage_m, 3),
             "thresholds_m_msl": thresholds,
             "margin_to_danger_mm": margin_mm,
-            "margin_label": f"{margin_mm:.1f} mm" if margin_mm is not None else "Normal (Baseline)",
+            "margin_label": f"{margin_mm:.1f} mm" if margin_mm is not None else "HO Gauge — No Statutory WL/DL",
             "timestamp_ist": ts_str,
             "telemetry_age_hours": age_h,
             "telemetry_age_label": format_age(age_h),
